@@ -49,7 +49,7 @@ uvicorn backend.app:app --reload --port 8787
 ## 联系
 
 - 网站：[https://www.phytwin.com](https://www.phytwin.com)
-- GitHub：[https://github.com/PhyTwin/PhyTwin](https://github.com/PhyTwin/PhyTwin)
+- GitHub：[https://github.com/PhyTwin/PhyTwinWeb](https://github.com/PhyTwin/PhyTwinWeb)
 - 邮箱：[phytwin@outlook.com](mailto:phytwin@outlook.com)
 
 本项目为公开作品展示，许可约束见 [`LICENSE`](./LICENSE)。

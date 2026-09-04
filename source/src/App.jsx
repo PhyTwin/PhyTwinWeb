@@ -140,7 +140,7 @@ function Home() {
             <Link to="/capabilities">仿真技术</Link>
             <Link to="/projects">工程装置</Link>
             <Link to="/resources">资源导航</Link>
-            <a href="https://github.com/PhyTwin/PhyTwin" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://github.com/PhyTwin/PhyTwinWeb" target="_blank" rel="noreferrer">GitHub</a>
             <a href="mailto:phytwin@outlook.com">phytwin@outlook.com</a>
           </div>
         </div>

@@ -5,7 +5,7 @@ PhyTwin 为**商业闭源**项目：仓库公开可见，便于查阅与讨论�
 ## 可以做
 
 - 浏览网站与仓库代码、文档
-- 通过 [Issues](https://github.com/PhyTwin/PhyTwin/issues) 提意见、建议、缺陷报告
+- 通过 [Issues](https://github.com/PhyTwin/PhyTwinWeb/issues) 提意见、建议、缺陷报告
 
 提 Issue 时请尽量写清：页面地址、复现步骤、期望结果、截图（如有）。
 
