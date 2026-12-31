@@ -9,8 +9,6 @@ import {
 import { capabilities, devices, validations } from './data.js'
 
 const CosmicExplorer = lazy(() => import('./components/CosmicExplorer.jsx'))
-const GlueballSimulation = lazy(() => import('./components/GlueballSimulation.jsx'))
-const NuclearFieldTheory = lazy(() => import('./components/NuclearFieldTheory.jsx'))
 const RealtimeLab = lazy(() => import('./pages/RealtimeLab.jsx'))
 
 function useDocumentTitle(title) {
@@ -28,7 +26,7 @@ function Brand() {
       </span>
       <div className="brand-text">
         <strong>PhyTwin</strong>
-        <small>物理数字孪生 · 聚变与连续介质</small>
+        <small>物理数字孪生</small>
       </div>
     </Link>
   )
@@ -61,7 +59,6 @@ function Shell({ children }) {
     ['/', '首页'],
     ['/capabilities', '仿真技术'],
     ['/lab', '仿真实验室'],
-    ['/projects', '工程装置'],
     ['/resources', '资源导航']
   ]
 
@@ -70,6 +67,7 @@ function Shell({ children }) {
       <header className="topbar">
         <Brand />
         <nav className="desktop-nav">
+          <a href="/space-brief.html">星际简报</a>
           {navLinks.map(([path, label]) => (
             <Link
               key={path}
@@ -90,6 +88,7 @@ function Shell({ children }) {
 
       {mobileMenuOpen && (
         <nav className="mobile-nav">
+          <a href="/space-brief.html"><span>星际简报</span><ChevronRight size={16} /></a>
           {navLinks.map(([path, label]) => (
             <Link key={path} to={path}>
               <span>{label}</span>
@@ -121,13 +120,10 @@ function Home() {
         </Suspense>
       </section>
 
-      <Suspense fallback={<div className="plot-skeleton" />}>
-        <GlueballSimulation />
-      </Suspense>
-
-      <Suspense fallback={<div className="plot-skeleton" />}>
-        <NuclearFieldTheory />
-      </Suspense>
+      <section aria-label="仿真技术">
+        <div className="section-shell section-title"><Eyebrow>SIMULATION TECHNOLOGIES</Eyebrow><h2>仿真技术</h2></div>
+        <CapabilitiesContent />
+      </section>
 
       <footer className="home-footer">
         <div className="section-shell footer-inner">
@@ -138,7 +134,7 @@ function Home() {
           <div className="footer-links">
             <Link to="/lab">仿真实验室</Link>
             <Link to="/capabilities">仿真技术</Link>
-            <Link to="/projects">工程装置</Link>
+            <a href="/space-brief.html">星际简报</a>
             <Link to="/resources">资源导航</Link>
             <a href="https://github.com/PhyTwin/PhyTwinWeb" target="_blank" rel="noreferrer">GitHub</a>
             <a href="mailto:phytwin@outlook.com">phytwin@outlook.com</a>
@@ -153,6 +149,10 @@ function Home() {
 // 1. 仿真技术 (Capabilities / Tech)
 function Capabilities() {
   useDocumentTitle('仿真技术')
+  return <CapabilitiesContent />
+}
+
+function CapabilitiesContent() {
   return (
     <>
       <section className="page-hero section-shell">
@@ -390,6 +390,11 @@ function Resources() {
             全面汇集<strong>聚变代码库（MHD / 动理学 / 边缘输运）</strong>、<strong>开源连续介质多物理场工具（CFD / FEM）</strong>与<strong>全球重大聚变装置主体与创新企业</strong>。
           </p>
         </div>
+      </section>
+
+      <section className="section-shell" aria-label="资源入口" style={{display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '24px'}}>
+        <Link className="primary-button" to="/projects">工程装置 <ChevronRight size={16} /></Link>
+        <a className="primary-button" href="/space-brief.html">星际简报 <ChevronRight size={16} /></a>
       </section>
 
       {/* 搜索与分类 Tab */}
