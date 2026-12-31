@@ -121,12 +121,8 @@ export default function RealtimeLab() {
       {/* 顶部主横幅 */}
       <header className="lab-hero section-shell">
         <div>
-          <span className="eyebrow">PHYTWIN SIMULATION LAB</span>
           <h1>仿真实验室</h1>
-          <p>
-            涵盖<strong>托卡马克（Tokamak）</strong>、<strong>场反向位形（FRC）</strong>与<strong>仿星器（Stellarator）</strong>三大磁约束聚变位形系统级设计与三维交互建模，
-            并无缝集成电磁、气动、管流、共轭传热与环境传质 5 大连续介质高保真物理场。
-          </p>
+          <p>选择模型，调整参数，实时查看三维示意。</p>
         </div>
       </header>
 
@@ -134,18 +130,12 @@ export default function RealtimeLab() {
       <section className="section-shell lab-shell">
         <div className="lab-toolbar">
           {/* 聚变位形与连续介质模型切换 Tab */}
-          <div className="experiment-tabs multiphysics-tabs">
-            {Object.entries(modelMeta).map(([k, m]) => (
-              <button
-                key={k}
-                className={mode === k ? 'active' : ''}
-                onClick={() => setMode(k)}
-              >
-                <b>{m.name}</b>
-                <small>{m.method.split('/')[0]}</small>
-              </button>
-            ))}
-          </div>
+          <label className="lab-model-picker">
+            <span>模型选择</span>
+            <select className="lab-model-select" value={mode} onChange={e => setMode(e.target.value)}>
+              {Object.entries(modelMeta).map(([key, item]) => <option value={key} key={key}>{item.name}</option>)}
+            </select>
+          </label>
 
           <div className="lab-toolbar-actions">
             <button className="icon-btn" onClick={() => setRunning(!running)}>
@@ -172,9 +162,8 @@ export default function RealtimeLab() {
           {/* 左侧：物理参数控制台 */}
           <aside className="lab-controls">
             <div className="lab-panel-heading">
-              <span className="panel-badge">01 / INPUT</span>
-              <h3>物理参数与系统设定</h3>
-              <p>{meta.name} 核心物理量与几何尺度控制</p>
+              <h3>模型参数</h3>
+              <p>拖动滑块即可更新视图</p>
             </div>
 
             {error && <div className="lab-error">{error}</div>}
@@ -183,17 +172,18 @@ export default function RealtimeLab() {
               {(parameterFieldsByMode[mode] || []).map(([key, label, unit, step, min, max]) => (
                 <div className="lab-param-item" key={key}>
                   <div className="lab-param-header">
-                    <label>{label}</label>
+                    <label htmlFor={`lab-${key}`}>{label}</label>
                     <span className="param-value-tag">
                       {params[key]} <small>{unit}</small>
                     </span>
                   </div>
                   <input
+                    id={`lab-${key}`}
                     type="range"
                     step={step}
                     min={min}
                     max={max}
-                    value={params[key] || min}
+                    value={params[key] ?? min}
                     onChange={e => updateParam(key, e.target.value)}
                   />
                 </div>
@@ -202,22 +192,20 @@ export default function RealtimeLab() {
 
             {/* 控制方程与理论摘要 */}
             {theory && (
-              <div className="lab-theory-box">
-                <span className="theory-title">GOVERNING EQUATIONS</span>
+              <details className="lab-theory-box">
+                <summary>公式与假设</summary>
                 {theory.equations.map((eq, i) => (
                   <code key={i}>{eq}</code>
                 ))}
                 <p className="theory-notes">{theory.assumptions}</p>
-              </div>
+              </details>
             )}
           </aside>
 
           {/* 中间：3D 可交互高精度几何与粒子场 */}
           <main className="lab-viewport">
             <div className="viewport-hud top-left">
-              <span className="hud-badge live">3D INTERACTIVE TWIN</span>
-              <b>{meta.code}</b>
-              <small>{meta.method}</small>
+              <b>三维预览</b>
             </div>
 
             <div className="viewport-canvas-wrapper">
@@ -236,11 +224,8 @@ export default function RealtimeLab() {
           </main>
 
           {/* 右侧：诊断指标与工程参数表 */}
-          <aside className="lab-diagnostics">
-            <div className="lab-panel-heading">
-              <span className="panel-badge">02 / DIAGNOSTICS</span>
-              <h3>系统指标与 V&V 监控</h3>
-            </div>
+          <details className="lab-diagnostics">
+            <summary>计算结果与模型尺寸</summary>
 
             {result && (
               <>
@@ -255,7 +240,7 @@ export default function RealtimeLab() {
                 </div>
 
                 <div className="dimension-table">
-                  <span>DIMENSIONAL ATTRIBUTES</span>
+                  <span>模型尺寸与属性</span>
                   {result.dimensions.map(([lbl, val, unit]) => (
                     <div key={lbl}>
                       <b>{lbl}</b>
@@ -264,33 +249,26 @@ export default function RealtimeLab() {
                   ))}
                 </div>
 
-                <div className="solver-health">
-                  <Cpu size={20} />
-                  <div>
-                    <span>SOLVER ENGINE STATUS</span>
-                    <b>RESIDUAL CONVERGED (L₂ &lt; 10⁻⁶)</b>
-                  </div>
-                </div>
-
                 <div className="lab-scope-note">
                   <Gauge size={18} />
                   <div>
-                    <b>物理诊断结论</b>
+                    <b>示意结果</b>
                     <p>{result.insight}</p>
                   </div>
                 </div>
               </>
             )}
-          </aside>
+          </details>
         </div>
 
         {/* 底部：Nature 风格 2D 二维切片云图与径向剖面曲线 */}
         {result && (
-          <section className="lab-scientific-post">
+          <details className="lab-scientific-post" onToggle={() => window.dispatchEvent(new Event("resize"))}>
+            <summary>二维云图与剖面</summary>
             <header>
               <span>03 / 2D SCIENTIFIC VISUALIZATION</span>
-              <h2>同一求解场的二维截面云图与定量剖面</h2>
-              <p>云图、曲线、三维粒子与下载数据共用同一个物理内核，保证全流程物理一致性。</p>
+              <h2>二维截面与曲线</h2>
+              <p>当前演示参数下的可视化参考。</p>
             </header>
 
             <div className="research-plot-grid">
@@ -364,10 +342,9 @@ export default function RealtimeLab() {
 
             <div className="post-footnote">
               <span>FIELD: {meta.method}</span>
-              <span>EXPORT: 3× PNG · JSON DATASET</span>
-              <span>CONTINUUM → PARTICLES ACCURACY: &lt; 0.1%</span>
+              <span>数据导出见上方工具栏</span>
             </div>
-          </section>
+          </details>
         )}
       </section>
     </div>

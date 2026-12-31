@@ -56,6 +56,7 @@ function Shell({ children }) {
   const navLinks = [
     ['/', '首页'],
     ['/space-brief.html', '星际简报'],
+    ['/ai-brief.html', '智能快讯'],
     ['/lab', '仿真实验室'],
     ['/resources', '资源导航']
   ]
@@ -65,7 +66,7 @@ function Shell({ children }) {
       <header className="topbar">
         <Brand />
         <nav className="desktop-nav">
-          {navLinks.map(([path, label]) => path === "/space-brief.html" ? (
+          {navLinks.map(([path, label]) => path.endsWith(".html") ? (
             <a key={path} href={path}>{label}</a>
           ) : (
             <Link
@@ -116,6 +117,7 @@ function Home() {
           <div className="footer-links">
             <Link to="/lab">仿真实验室</Link>
             <a href="/space-brief.html">星际简报</a>
+            <a href="/ai-brief.html">智能快讯</a>
             <Link to="/resources">资源导航</Link>
             <a href="https://github.com/PhyTwin/PhyTwinWeb" target="_blank" rel="noreferrer">GitHub</a>
             <a href="mailto:phytwin@outlook.com">phytwin@outlook.com</a>

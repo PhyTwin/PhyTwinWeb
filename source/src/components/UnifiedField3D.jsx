@@ -513,7 +513,7 @@ export default function UnifiedField3D({ result, running = true }) {
       
       {/* 3D 图层控制悬浮面板 */}
       <div className="hud-layer-controls">
-        <span>3D VIEW LAYERS</span>
+        <span>显示图层</span>
         <div className="hud-layer-buttons">
           <button className={layers.coils ? 'active' : ''} onClick={() => toggleLayer('coils')}>超导线圈</button>
           <button className={layers.vessel ? 'active' : ''} onClick={() => toggleLayer('vessel')}>真空室/腔体</button>
@@ -524,7 +524,7 @@ export default function UnifiedField3D({ result, running = true }) {
 
       {/* 交互提示 */}
       <div className="hud-camera-hint">
-        <span>鼠标按住旋转 · 滚轮缩放 · 实时物理粒子流场</span>
+        <span>拖动旋转 · 滚轮缩放</span>
       </div>
     </div>
   )

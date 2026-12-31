@@ -550,3 +550,70 @@ main, footer { background:#06101c; }
   .topbar .desktop-nav::-webkit-scrollbar {display:none;}
   .topbar .desktop-nav a {flex:0 0 auto;}
 }
+
+/* LAB WORKSPACE CLEAN — scoped to /lab */
+.realtime-lab-page{padding:24px 0 52px;color:#e8f1f7;background:#07111c}
+.realtime-lab-page .lab-hero{width:min(1480px,calc(100% - 48px));margin:0 auto 20px;padding:0;display:block}
+.realtime-lab-page .lab-hero h1{font-size:clamp(24px,3vw,34px);font-weight:600;letter-spacing:-.03em;line-height:1.2;margin:0 0 7px;color:#eef6fa}
+.realtime-lab-page .lab-hero p{font-size:13px;line-height:1.5;margin:0;color:#8fa5b8}
+.realtime-lab-page .lab-shell{width:min(1480px,calc(100% - 48px));border-radius:14px;background:#0d1824;box-shadow:none;border-color:#263849}
+.realtime-lab-page .lab-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 20px;min-height:0;background:#0c1723}
+.realtime-lab-page .lab-model-picker{display:flex;align-items:center;gap:12px;min-width:0;color:#b9c9d5;font-size:13px;font-weight:500}
+.realtime-lab-page .lab-model-select{color:#e9f2f9;background:#101f2d;border:1px solid #324657;border-radius:7px;padding:10px 12px;max-width:100%;font:inherit;min-width:235px;cursor:pointer}
+.realtime-lab-page .lab-model-select:focus-visible,.realtime-lab-page summary:focus-visible,.realtime-lab-page button:focus-visible,.realtime-lab-page input:focus-visible{outline:2px solid #61c8ee;outline-offset:3px}
+.realtime-lab-page .lab-toolbar-actions{display:flex;width:auto;gap:8px;flex-wrap:wrap}
+.realtime-lab-page .lab-toolbar-actions button{font-size:12px;width:auto;min-height:38px;border:1px solid #304253;border-radius:7px;padding:0 12px;flex:none;color:#c9d8e4;background:#12212f}
+.realtime-lab-page .lab-toolbar-actions button span{display:inline}
+.realtime-lab-page .lab-workspace{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:0;align-items:stretch}
+.realtime-lab-page .lab-controls{padding:20px;min-width:0;border:0;border-right:1px solid #263849;background:#0e1a27}
+.realtime-lab-page .lab-panel-heading{display:block;margin:0 0 22px}
+.realtime-lab-page .lab-panel-heading h3{margin:0;color:#e9f2f9;font-size:16px;font-weight:600;line-height:1.35}
+.realtime-lab-page .lab-panel-heading p{margin:5px 0 0;color:#92a8b9;font-size:12px}
+.realtime-lab-page .lab-parameter-list{display:grid;gap:17px}
+.realtime-lab-page .lab-param-item{min-width:0;display:grid;gap:9px}
+.realtime-lab-page .lab-param-header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:#d7e5ee;line-height:1.4}
+.realtime-lab-page .param-value-tag{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:#8bd9fa;font-size:13px}
+.realtime-lab-page .param-value-tag small{font-size:11px;color:#9aadbb}
+.realtime-lab-page .lab-param-item input[type=range]{width:100%;height:16px;accent-color:#65c9ed;margin:0;cursor:pointer}
+.realtime-lab-page .lab-theory-box{margin-top:20px;border-top:1px solid #263849;padding-top:14px;color:#90a6b7;font-size:12px}
+.realtime-lab-page .lab-theory-box code{display:block;overflow-wrap:anywhere;padding:7px 0;font-size:11px}
+.realtime-lab-page summary{cursor:pointer;font-size:13px;font-weight:600;color:#cbdce8;line-height:1.5;padding:8px 0}
+.realtime-lab-page .lab-viewport{height:clamp(510px,65vh,700px);min-height:0;max-height:none;position:relative;background:#08121d}
+.realtime-lab-page .viewport-canvas-wrapper,.realtime-lab-page .unified-3d-wrapper{height:100%;width:100%}
+.realtime-lab-page .viewport-hud.top-left{top:14px;left:14px;padding:7px 10px;background:#0c1722b8;border:1px solid #263849;box-shadow:none}
+.realtime-lab-page .viewport-hud b{font-size:12px;font-weight:500;color:#c9dce8}
+.realtime-lab-page .hud-layer-controls{top:14px;right:14px;gap:6px;padding:8px;background:#0c1722d9;border-color:#263849}
+.realtime-lab-page .hud-layer-controls span{font-size:10px;font-weight:500;color:#a3b5c4}
+.realtime-lab-page .hud-layer-buttons button{font-size:11px;font-weight:500;padding:5px 8px;border-radius:5px}
+.realtime-lab-page .hud-camera-hint{font-size:11px;font-weight:400;right:14px;bottom:12px;color:#a3b5c4}
+.realtime-lab-page .field-legend.unified{bottom:42px;right:14px;color:#a3b5c4}
+.realtime-lab-page .lab-diagnostics{grid-column:1/-1;display:block;min-width:0;border:0;border-top:1px solid #263849;padding:9px 20px 14px;background:#0d1824}
+.realtime-lab-page .lab-diagnostics .lab-metrics{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin:14px 0;gap:10px}
+.realtime-lab-page .lab-diagnostics .lab-metric:first-child{grid-column:auto}
+.realtime-lab-page .lab-metric span,.realtime-lab-page .dimension-table b,.realtime-lab-page .dimension-table em{font-size:12px}
+.realtime-lab-page .lab-scientific-post{width:100%;margin:0;padding:9px 20px 14px;border-top:1px solid #263849}
+.realtime-lab-page .lab-scientific-post>header{display:block;margin:15px 0}
+.realtime-lab-page .lab-scientific-post>header span{display:none}
+.realtime-lab-page .lab-scientific-post>header h2{font-size:18px;letter-spacing:0;margin:0 0 5px}
+.realtime-lab-page .lab-scientific-post>header p{font-size:12px}
+.realtime-lab-page .research-plot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.realtime-lab-page details:not([open])>:not(summary){display:none!important}
+@media(max-width:850px){
+.realtime-lab-page .lab-shell,.realtime-lab-page .lab-hero{width:calc(100% - 24px)}
+.realtime-lab-page .lab-toolbar{padding:12px;gap:10px}
+.realtime-lab-page .lab-model-picker{flex:1 1 100%;justify-content:space-between}
+.realtime-lab-page .lab-model-select{min-width:0;flex:1}
+.realtime-lab-page .lab-workspace{grid-template-columns:1fr}
+.realtime-lab-page .lab-controls{border:0;border-bottom:1px solid #263849;padding:16px}
+.realtime-lab-page .lab-panel-heading{margin-bottom:16px}
+.realtime-lab-page .lab-parameter-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}
+.realtime-lab-page .lab-viewport{height:clamp(390px,62vh,550px)}
+.realtime-lab-page .research-plot-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+.realtime-lab-page .lab-parameter-list{grid-template-columns:1fr;gap:13px}
+.realtime-lab-page .lab-toolbar-actions{width:100%}
+.realtime-lab-page .lab-toolbar-actions button{flex:1;white-space:nowrap;padding:0 7px;font-size:11px}
+.realtime-lab-page .hud-layer-controls{top:auto;bottom:42px;right:10px;left:10px;max-width:max-content}
+.realtime-lab-page .hud-camera-hint{bottom:8px}
+}
