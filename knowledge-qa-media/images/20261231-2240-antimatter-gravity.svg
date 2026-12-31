@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-label="氢与反氢均受向下重力作用的概念示意">
+  <defs>
+    <radialGradient id="bg"><stop stop-color="#18324e"/><stop offset="1" stop-color="#07111e"/></radialGradient>
+    <marker id="arr" orient="auto" markerWidth="9" markerHeight="9" refX="5" refY="4.5"><path d="M0 0L9 4.5L0 9Z" fill="#61d7fb"/></marker>
+  </defs>
+  <rect width="720" height="420" rx="20" fill="url(#bg)"/>
+  <path d="M0 364H720" stroke="#385775" stroke-width="1" stroke-dasharray="4 7"/>
+  <g font-family="Inter,Arial,sans-serif" fill="#dbedf8" text-anchor="middle">
+    <text x="360" y="48" font-size="23" font-weight="600">Matter &amp; antimatter in Earth's gravity</text>
+    <g transform="translate(205 145)">
+      <ellipse rx="66" ry="42" fill="none" stroke="#8fbbd4" stroke-width="2" transform="rotate(-25)"/>
+      <circle r="23" fill="#f37c70"/><text y="7" font-size="23" font-weight="700">+</text>
+      <circle cx="55" cy="-28" r="10" fill="#61d7fb"/><text x="55" y="-25" font-size="11" fill="#07111e">−</text>
+    </g>
+    <g transform="translate(515 145)">
+      <ellipse rx="66" ry="42" fill="none" stroke="#8fbbd4" stroke-width="2" transform="rotate(-25)"/>
+      <circle r="23" fill="#61d7fb"/><text y="6" font-size="23" font-weight="700" fill="#07111e">−</text>
+      <circle cx="55" cy="-28" r="10" fill="#f37c70"/><text x="55" y="-25" font-size="11" fill="#07111e">+</text>
+    </g>
+    <text x="205" y="221" font-size="18">Hydrogen</text>
+    <text x="515" y="221" font-size="18">Antihydrogen</text>
+    <path d="M205 244V319M515 244V319" stroke="#61d7fb" stroke-width="5" fill="none" marker-end="url(#arr)"/>
+    <text x="360" y="392" font-family="IBM Plex Mono,monospace" font-size="15" fill="#88b4cb">Conceptual illustration · CERN ALPHA, 2023</text>
+  </g>
+</svg>
