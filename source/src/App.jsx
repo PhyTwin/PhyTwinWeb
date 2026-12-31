@@ -48,16 +48,14 @@ function SectionTitle({ eyebrow, title, description }) {
 
 function Shell({ children }) {
   const location = useLocation()
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   useEffect(() => {
-    setMobileMenuOpen(false)
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [location.pathname])
 
   const navLinks = [
     ['/', '首页'],
-    ['/capabilities', '仿真技术'],
+    ['/space-brief.html', '星际简报'],
     ['/lab', '仿真实验室'],
     ['/resources', '资源导航']
   ]
@@ -67,8 +65,9 @@ function Shell({ children }) {
       <header className="topbar">
         <Brand />
         <nav className="desktop-nav">
-          <a href="/space-brief.html">星际简报</a>
-          {navLinks.map(([path, label]) => (
+          {navLinks.map(([path, label]) => path === "/space-brief.html" ? (
+            <a key={path} href={path}>{label}</a>
+          ) : (
             <Link
               key={path}
               to={path}
@@ -85,18 +84,6 @@ function Shell({ children }) {
           </Link>
         </div>
       </header>
-
-      {mobileMenuOpen && (
-        <nav className="mobile-nav">
-          <a href="/space-brief.html"><span>星际简报</span><ChevronRight size={16} /></a>
-          {navLinks.map(([path, label]) => (
-            <Link key={path} to={path}>
-              <span>{label}</span>
-              <ChevronRight size={16} />
-            </Link>
-          ))}
-        </nav>
-      )}
 
       <main>{children}</main>
     </div>
@@ -120,11 +107,6 @@ function Home() {
         </Suspense>
       </section>
 
-      <section aria-label="仿真技术">
-        <div className="section-shell section-title"><Eyebrow>SIMULATION TECHNOLOGIES</Eyebrow><h2>仿真技术</h2></div>
-        <CapabilitiesContent />
-      </section>
-
       <footer className="home-footer">
         <div className="section-shell footer-inner">
           <div>
@@ -133,7 +115,6 @@ function Home() {
           </div>
           <div className="footer-links">
             <Link to="/lab">仿真实验室</Link>
-            <Link to="/capabilities">仿真技术</Link>
             <a href="/space-brief.html">星际简报</a>
             <Link to="/resources">资源导航</Link>
             <a href="https://github.com/PhyTwin/PhyTwinWeb" target="_blank" rel="noreferrer">GitHub</a>
@@ -475,7 +456,7 @@ export default function App() {
     <Shell>
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/capabilities" element={<Capabilities />} />
+        <Route path="/capabilities" element={<Navigate to="/" replace />} />
         <Route
           path="/lab"
           element={

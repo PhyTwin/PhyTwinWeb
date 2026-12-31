@@ -539,3 +539,14 @@ main, footer { background:#06101c; }
 .metric-row strong { color:#d8ebf9; font-size:10px; font-family:"IBM Plex Mono",monospace; }
 
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; } }
+
+/* Mobile navigation stays in the page; no overlay or popup. */
+@media (max-width: 760px) {
+  .topbar, .home-route .topbar {height:auto;min-height:94px;flex-wrap:wrap;padding:9px 16px 0;gap:0 10px;}
+  .topbar .brand {min-width:0;flex:1;}
+  .topbar-actions {margin-left:auto;}
+  .topbar-actions .primary-button {font-size:11px;padding:6px 9px;}
+  .topbar .desktop-nav {display:flex;order:3;width:100%;height:40px;gap:22px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;}
+  .topbar .desktop-nav::-webkit-scrollbar {display:none;}
+  .topbar .desktop-nav a {flex:0 0 auto;}
+}
