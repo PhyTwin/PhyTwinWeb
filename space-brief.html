@@ -64,14 +64,22 @@ h1{font-weight:600;letter-spacing:-.05em;line-height:1.08} .eyebrow{font:600 10p
 const data=JSON.parse(document.getElementById('brief-data').textContent);
 const $=id=>document.getElementById(id);
 const allDates=[...new Set(data.issues.flatMap(i=>i.cards.map(c=>c.publishedDate)).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))].sort().reverse();
-let date=allDates[0],nextDateIndex=0,observer=null;
+const searchableCards=data.issues.flatMap(i=>i.cards).filter(c=>/^\d{4}-\d{2}-\d{2}$/.test(c.publishedDate));
+let date=allDates[0],visibleDates=allDates,nextDateIndex=0,observer=null;
+
+function normalizeSearch(v){return String(v??'').normalize('NFKC').toLowerCase().replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[“”‘’"']/g,'').replace(/\s+/g,' ').trim()}
+function searchTerms(q){return normalizeSearch(q).split(' ').filter(Boolean)}
+function matchFields(q,fields){const terms=searchTerms(q);return !terms.length||terms.every(t=>fields.some(f=>normalizeSearch(f).includes(t)))}
+function matches(c){return matchFields($('search').value,[c.title,c.body,c.summary,c.metrics,c.category,c.source,c.publishedDate])}
+function currentDates(){return [...new Set(searchableCards.filter(matches).map(c=>c.publishedDate))].sort().reverse()}
+
 const el=(tag,cls,txt)=>{let n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
 function safeUrl(url){try{let u=new URL(url,location.origin);return ['https:','http:'].includes(u.protocol)&&(!url.startsWith('/')||u.origin===location.origin)?u.href:null}catch{return null}}
 function anchor(label,url){let a=el('a','',label),v=safeUrl(url);if(v){a.href=v}return a}
 function dayIssues(d){return data.issues.map(i=>({...i,cards:i.cards.filter(c=>c.publishedDate===d)})).filter(i=>i.cards.length).sort((a,b)=>(b.date+' '+b.time).localeCompare(a.date+' '+a.time))}
 function monthOf(d){return d?d.slice(0,7):''}
 function monthText(m){return m?m.replace('-', '年')+'月':''}
-function selectMonth(m){date=allDates.find(d=>monthOf(d)===m)||allDates[0];$('search').value='';renderFeed();window.scrollTo({top:0,behavior:'auto'})}
+function selectMonth(m){date=visibleDates.find(d=>monthOf(d)===m)||visibleDates[0];renderFeed(false);window.scrollTo({top:0,behavior:'auto'})}
 function button(label,active,fn){const b=el('button','',label);b.type='button';b.setAttribute('aria-current',active?'true':'false');b.addEventListener('click',fn);return b}
 
 let activeMonth='', monthFrame=0;
@@ -108,7 +116,7 @@ function visibleMonth(){
 function scheduleMonthSpy(){if(monthFrame)return;monthFrame=requestAnimationFrame(()=>{monthFrame=0;visibleMonth()})}
 window.addEventListener('scroll',scheduleMonthSpy,{passive:true});window.addEventListener('resize',scheduleMonthSpy,{passive:true});
 
-function renderNav(){const dates=$('dates');dates.replaceChildren();for(const m of [...new Set(allDates.map(monthOf))]){const b=button(monthText(m),m===monthOf(date),()=>selectMonth(m));b.dataset.month=m;dates.append(b)}syncMonthHighlight(monthOf(date))}
+function renderNav(){const dates=$('dates');dates.replaceChildren();for(const m of [...new Set(visibleDates.map(monthOf))]){const b=button(monthText(m),m===monthOf(date),()=>selectMonth(m));b.dataset.month=m;dates.append(b)}syncMonthHighlight(monthOf(date))}
 function illustration(){const holder=el('div','fallback');holder.innerHTML='<svg class="diagram" viewBox="0 0 280 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="视觉尾迹与实物区别的原创示意"><rect width="280" height="150" fill="#0e2135"/><circle cx="95" cy="68" r="17" fill="#b7d6ed"/><path d="M80 68 H30" stroke="#b7d6ed" opacity=".35" stroke-width="12" stroke-linecap="round" stroke-dasharray="5 7"/><circle cx="214" cy="68" r="17" fill="#b7d6ed"/><path d="M148 68 H171" stroke="#64c4ff" stroke-width="2"/><text x="58" y="113" font-size="12" fill="#c5d9ec">影像尾迹</text><text x="186" y="113" font-size="12" fill="#c5d9ec">可能实物</text><text x="11" y="17" font-size="10" fill="#87abc7">说明示意 · 非实拍</text></svg>';return holder}
 function uapStats(){const holder=el('div','fallback');holder.innerHTML='<svg viewBox="0 0 300 195" width="100%" role="img" aria-label="AARO公开报告统计：已结案中气球75%，报告形态为光点46%、球状31%、碟状1%"><rect width="300" height="195" rx="9" fill="#0d2135"/><text x="12" y="18" fill="#9abcd5" font-size="11">已结案：气球占比</text><rect x="12" y="27" width="205" height="18" rx="3" fill="#203a51"/><rect x="12" y="27" width="154" height="18" rx="3" fill="#63c7ff"/><text x="224" y="41" fill="#ecf4ff" font-size="13">75%</text><line x1="12" x2="288" y1="59" y2="59" stroke="#385068"/><text x="12" y="74" fill="#9abcd5" font-size="11">报告形态：占全部形态报告比例</text><text x="12" y="96" font-size="11" fill="#c9d6e6">光点</text><rect x="55" y="85" width="175" height="12" rx="2" fill="#203a51"/><rect x="55" y="85" width="81" height="12" rx="2" fill="#f4c56b"/><text x="237" y="96" fill="#ecf4ff" font-size="12">46%</text><text x="12" y="118" font-size="11" fill="#c9d6e6">球状</text><rect x="55" y="107" width="175" height="12" rx="2" fill="#203a51"/><rect x="55" y="107" width="54" height="12" rx="2" fill="#8dafff"/><text x="237" y="118" fill="#ecf4ff" font-size="12">31%</text><text x="12" y="140" font-size="11" fill="#c9d6e6">碟状</text><rect x="55" y="129" width="175" height="12" rx="2" fill="#203a51"/><rect x="55" y="129" width="2" height="12" fill="#48d6a4"/><text x="237" y="140" fill="#ecf4ff" font-size="12">1%</text><text x="12" y="169" fill="#b6c8df" font-size="11">两组比例分母不同，不可相加。</text><text x="12" y="183" fill="#87abc7" font-size="10">数据：AARO公开统计 · 原创绘图</text></svg>';return holder}
 function renderMediaStack(c,archive){const stack=el('div','media-stack');const media=Array.isArray(c.images)&&c.images.length?c.images:[c];for(const m of media){if(!m||typeof m!=='object')continue;const fig=el('figure');if(m.image&&safeUrl(m.image)){const image=el('img');image.alt=m.caption||c.title;image.loading='lazy';image.referrerPolicy='no-referrer';image.src=safeUrl(m.image);image.addEventListener('error',()=>image.replaceWith(el('div','fallback','本地配图暂不可用，请查看原始来源')),{once:true});fig.append(image)}else{fig.append(el('div','fallback','原图授权待核，仅提供来源'))}const caption=el('figcaption','',m.caption||'');for(const [label,url] of [['图片来源',m.imageSource],['GitHub 图档',m.imageRepo],[m.imageLicenseLabel||'使用许可',m.imageLicense]]){if(typeof url==='string'&&safeUrl(url))caption.append(document.createTextNode(' · '),anchor(label,url))}fig.append(caption);stack.append(fig)}return stack}
@@ -134,22 +142,31 @@ function renderCurrentMonth(){
 }
 
 function appendDay(){
-  if(nextDateIndex>=allDates.length){$('more').hidden=true;return}
-  const d=allDates[nextDateIndex++],items=dayIssues(d),query=$('search').value.trim().toLowerCase();
+ while(nextDateIndex<visibleDates.length){
+  const d=visibleDates[nextDateIndex++],items=dayIssues(d);
   const section=el('section','day-feed');section.dataset.date=d;
   const heading=el('div','day-heading');heading.append(el('h2','',d),el('span','muted','原文发布日期'));section.append(heading);
   const cards=el('div','cards');
-  for(const issue of items){for(const c of issue.cards){if(!pinnedURLs.has(c.url)&&[c.category,c.title,c.body,c.source].join(' ').toLowerCase().includes(query))cards.append(renderArticle(c,issue))}}
-  if(!cards.children.length&&items.some(i=>i.cards.some(c=>pinnedURLs.has(c.url)))&&!query){appendDay();return} if(!cards.children.length)cards.append(el('p','empty','该日期没有匹配的新闻。'));
-  section.append(cards);
-  $('feed').append(section);$('more').hidden=nextDateIndex>=allDates.length;scheduleMonthSpy();
+  for(const issue of items)for(const c of issue.cards)if(!pinnedURLs.has(c.url)&&matches(c))cards.append(renderArticle(c,issue));
+  if(!cards.children.length)continue;
+  section.append(cards);$('feed').append(section);$('more').hidden=nextDateIndex>=visibleDates.length;scheduleMonthSpy();return;
+ }
+ $('more').hidden=true;
 }
-function renderFeed(){
-  renderNav();$('date-label').textContent=monthText(monthOf(date))+' 发布';$('total-label').textContent=allDates.filter(d=>monthOf(d)===monthOf(date)).reduce((n,d)=>n+dayIssues(d).reduce((s,i)=>s+i.cards.length,0),0)+'条资讯';$('updated-label').textContent='更新 '+data.updated;$('feed').replaceChildren();
-  nextDateIndex=Math.max(0,allDates.indexOf(date));renderCurrentMonth();appendDay();
+function renderFeed(reset=false){
+  visibleDates=currentDates();
+  if(reset||!visibleDates.includes(date))date=visibleDates[0];
+  renderNav();$('date-label').textContent=date?monthText(monthOf(date))+' 发布':'没有匹配的月份';
+  const querying=searchTerms($('search').value).length>0,n=searchableCards.filter(matches).length;
+  $('total-label').textContent=querying?n+' 条匹配资讯':searchableCards.filter(c=>monthOf(c.publishedDate)===monthOf(date)).length+'条资讯';
+  $('updated-label').textContent='更新 '+data.updated;$('feed').replaceChildren();pinnedURLs.clear();
+  nextDateIndex=Math.max(0,visibleDates.indexOf(date));
+  if(!visibleDates.length){$('feed').append(el('p','empty','没有匹配的新闻，请更换搜索词。'));$('more').hidden=true;return}
+  renderCurrentMonth();appendDay();
+  if(querying){while(nextDateIndex<visibleDates.length&&$('feed').querySelectorAll('article.news').length<12)appendDay()}
 }
 $('more').addEventListener('click',appendDay);
-$('search').addEventListener('input',renderFeed);
+$('search').addEventListener('input',()=>renderFeed(true));
 const params=new URLSearchParams(location.search);const requested=params.get('date')||params.get('month');date=allDates.includes(requested)?requested:allDates.find(d=>monthOf(d)===requested)||allDates[0];renderFeed();
-if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&nextDateIndex<allDates.length)appendDay()},{rootMargin:'500px 0px'});observer.observe($('more'))}
+if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&nextDateIndex<visibleDates.length)appendDay()},{rootMargin:'500px 0px'});observer.observe($('more'))}
 </script></body></html>

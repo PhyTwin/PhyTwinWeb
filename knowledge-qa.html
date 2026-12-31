@@ -56,8 +56,12 @@ function card(c){
  if(c.imageLicense){p.append(document.createTextNode(" · "),link(c.imageLicense,c.imageLicenseLabel||"许可"))}
  d.append(p);foot.append(d);copy.append(foot);a.append(copy);return a
 }
+
+function normalizeSearch(v){return String(v??'').normalize('NFKC').toLowerCase().replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/[“”‘’"']/g,'').replace(/\s+/g,' ').trim()}
+function searchTerms(q){return normalizeSearch(q).split(' ').filter(Boolean)}
+function matchFields(q,fields){const terms=searchTerms(q);return !terms.length||terms.every(t=>fields.some(f=>normalizeSearch(f).includes(t)))}
 function render(){
- const list=order.filter(c=>(category==="全部"||c.category===category)&&([c.question,c.answer,c.category].join(" ").toLowerCase().includes(query)));
+ const list=order.filter(c=>(category==="全部"||c.category===category)&&matchFields(query,[c.question,c.answer,c.title,c.summary,c.category,c.source,c.evidence]));
  $("grid").replaceChildren(...list.slice(0,limit).map(card));
  if(!list.length)$("grid").append(el("div","empty","没有找到相关问题，换个关键词试试。"));
  $("count").textContent=category+" · "+list.length+" 张知识闪卡";
@@ -66,7 +70,7 @@ function render(){
 }
 categories.forEach(c=>{const b=el("button","",c);b.type="button";b.setAttribute("aria-pressed",String(c===category));b.onclick=()=>{category=c;limit=24;render()};$("filters").append(b)});
 $("updated").textContent="更新 "+data.updated;
-$("search").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();limit=24;render()});
+$("search").addEventListener("input",e=>{query=e.target.value;category="全部";limit=24;render()});
 $("shuffle").onclick=()=>{for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}limit=24;render()};
 $("more").onclick=()=>{limit+=24;render()};
 render();
