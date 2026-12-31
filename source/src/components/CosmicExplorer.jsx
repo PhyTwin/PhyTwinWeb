@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ChevronDown, Compass, Crosshair, Maximize2, MousePointer2, Rotate3D, Sparkles, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Crosshair, Maximize2, MousePointer2, Rotate3D, Sparkles, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import * as THREE from 'three'
 
@@ -119,14 +119,6 @@ const SPIRAL_ARMS = [
   { id: 'sagittarius', name: '人马-船底臂 (Sagittarius Arm)', latin: 'Major Inner Arm', x: 1.95, y: -1.35, color: '#6db8ff' },
   { id: 'scutum', name: '盾牌-南十字臂 (Scutum-Centaurus)', latin: 'Major Molecular Arm', x: 1.55, y: 1.75, color: '#8ec5ff' },
   { id: 'norma', name: '矩尺-天鹅臂 (Norma-Cygnus Arm)', latin: 'Innermost / Outer Arm', x: -1.95, y: 1.25, color: '#7ab3ff' }
-]
-
-// 银河系周边与本星系群主要真实星系
-const DISTANT_GALAXIES = [
-  { name: '大麦哲伦云 (LMC)', latin: 'Large Magellanic Cloud', dist: '≈ 163,000 ly', desc: '银河系最大卫星星系，棒旋矮星系', color: '#82d4ff' },
-  { name: '小麦哲伦云 (SMC)', latin: 'Small Magellanic Cloud', dist: '≈ 204,000 ly', desc: '不规则矮星系，含丰富恒星形成区', color: '#7ad0e8' },
-  { name: '仙女座星系 (M31)', latin: 'Andromeda Galaxy', dist: '≈ 2,500,000 ly', desc: '本星系群最大螺旋星系，未来将与银河系并合', color: '#ffd59e' },
-  { name: '三角座星系 (M33)', latin: 'Triangulum Galaxy', dist: '≈ 2,730,000 ly', desc: '本星系群第三大星系，弥漫恒星盘', color: '#c7b8ff' }
 ]
 
 function makeGalaxy() {
@@ -427,7 +419,6 @@ export default function CosmicExplorer() {
   const [selected, setSelected] = useState(null)
   const selectedRef = useRef(null)
   const [ready, setReady] = useState(false)
-  const [showGalaxies, setShowGalaxies] = useState(false)
 
   useEffect(() => {
     selectedRef.current = selected
@@ -701,35 +692,6 @@ export default function CosmicExplorer() {
         <span />
         <b>MILKY WAY / RIGID SPIRAL FRAME</b>
         <em>ASTRONOMICAL ACCURATE MODEL · 4 MAIN ARMS</em>
-      </div>
-
-      {/* 右上角周边真实星系抽屉切换按钮 */}
-      <div className="distant-galaxies-toggle">
-        <button className={showGalaxies ? 'active' : ''} onClick={() => setShowGalaxies(!showGalaxies)}>
-          <Compass size={14} />
-          <span>本星系群 / 邻近星系</span>
-          <ChevronDown size={13} style={{ transform: showGalaxies ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
-        </button>
-        {showGalaxies && (
-          <div className="distant-galaxies-panel">
-            <header>
-              <b>LOCAL GROUP & SATELLITES</b>
-              <small>真实天文距离与天体分类</small>
-            </header>
-            <ul>
-              {DISTANT_GALAXIES.map(g => (
-                <li key={g.name} style={{ '--galaxy-color': g.color }}>
-                  <div>
-                    <strong style={{ color: g.color }}>{g.name}</strong>
-                    <em>{g.latin}</em>
-                    <p>{g.desc}</p>
-                  </div>
-                  <b>{g.dist}</b>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
 
       {/* 首页默认左下主文案 */}
