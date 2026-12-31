@@ -57,8 +57,8 @@ function Shell({ children }) {
     ['/', '首页'],
     ['/space-brief.html', '星际简报'],
     ['/ai-brief.html', '智能快讯'],
-    ['/lab', '仿真实验室'],
     ['/knowledge-qa.html', '知识问答'],
+    ['/lab', '仿真实验室'],
     ['/resources', '资源导航']
   ]
 
