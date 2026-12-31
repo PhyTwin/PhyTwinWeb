@@ -18,13 +18,13 @@ body{background:#06101c;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-s
 .desktop-nav{display:flex;height:100%;align-items:center;gap:22px}
 .desktop-nav a{height:100%;display:flex;align-items:center;position:relative;color:#7e94a6;font-size:13px;font-weight:500;text-decoration:none;white-space:nowrap}
 .desktop-nav a.active{color:#e9f4ff}.desktop-nav a.active::after{content:"";position:absolute;height:2px;bottom:0;inset-inline:0;background:#68d5ff}
-.lab-link{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;font-size:13px;font-weight:600;background:#69d7ff;color:#05101b;border-radius:7px;white-space:nowrap;text-decoration:none}
-.lab-link:hover{text-decoration:none;background:#99e5ff}
+
+
 .layout{min-height:calc(100vh - 76px)}aside{top:76px;max-height:calc(100vh - 76px)}
 h1{font-weight:600;letter-spacing:-.05em;line-height:1.08} .eyebrow{font:600 10px/1.3 "IBM Plex Mono",Inter,sans-serif;letter-spacing:.16em}
 .news{background:#0c1b29;border-radius:12px}.news p{font-size:15px;line-height:1.75;color:#b4c6d7}.news h3{font-weight:600}.news .label{font-weight:500}
 .news img{object-fit:contain;background:#07131f;max-height:270px}
-@media(max-width:760px){.topbar{height:auto;min-height:94px;flex-wrap:wrap;padding:9px 16px 0;gap:0 10px}.topbar .brand{min-width:0;flex:1}.topbar-actions{margin-left:auto}.lab-link{font-size:11px;padding:6px 9px}.desktop-nav{display:flex;order:3;width:100%;height:40px;gap:22px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}.desktop-nav::-webkit-scrollbar{display:none}.desktop-nav a{flex:0 0 auto}.layout{min-height:0}aside{position:static;max-height:none}.news img{max-height:240px;min-height:0;aspect-ratio:auto}}
+@media(max-width:760px){.topbar{height:auto;min-height:94px;flex-wrap:wrap;padding:9px 16px 0;gap:0 10px}.topbar .brand{min-width:0;flex:1}.topbar-actions{margin-left:auto}.desktop-nav{display:flex;order:3;width:100%;height:40px;gap:22px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}.desktop-nav::-webkit-scrollbar{display:none}.desktop-nav a{flex:0 0 auto}.layout{min-height:0}aside{position:static;max-height:none}.news img{max-height:240px;min-height:0;aspect-ratio:auto}}
 
 /* Continuous news feed: calendar dates only, older stories load as you scroll. */
 .layout{grid-template-columns:210px minmax(0,1fr)}aside h2{letter-spacing:.08em}.date-list button{display:block;width:100%;text-align:left;padding:.78rem .9rem;font-variant-numeric:tabular-nums}.feed{display:flex;flex-direction:column;gap:38px}.day-feed{min-width:0;scroll-margin-top:95px}.day-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--edge);padding:0 0 12px;margin:0 0 18px}.day-heading h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em}.day-heading span{font-size:12px}.news .sources .article-time{margin-left:auto;font-size:12px;color:#8094a8}.feed-more{text-align:center;margin:32px 0}.feed-more button{font-size:14px;padding:.65rem 1.15rem}.feed-more button[hidden]{display:none}.news.archive .copy{padding-block:17px}
@@ -40,10 +40,13 @@ h1{font-weight:600;letter-spacing:-.05em;line-height:1.08} .eyebrow{font:600 10p
 .news .media-stack figcaption{padding:9px 11px;color:#8fa6b7;line-height:1.55;font-size:11.5px;overflow-wrap:anywhere}
 .news .media-stack .fallback{min-height:120px}
 @media(max-width:760px){.news{grid-template-columns:1fr}.news .media-stack{grid-row:2;border-left:0;border-top:1px solid var(--edge)}.news .media-stack figure{grid-row:auto;border-bottom:0}.news .media-stack img{max-height:340px}}
+.site-live-status {display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(86,225,167,.25);border-radius:7px;background:rgba(86,225,167,.08);color:#91eac0;font-size:13px;font-weight:600;white-space:nowrap;cursor:default}
+.site-live-dot {width:7px;height:7px;flex:none;border-radius:50%;background:#56e1a7;box-shadow:0 0 8px rgba(86,225,167,.65)}
+@media(max-width:760px){.site-live-status{font-size:11px;padding:6px 9px;gap:6px}}
 </style>
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/"><div class="brand-text"><strong>PhyTwin</strong><small>物理数字孪生</small></div></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a class="active" aria-current="page" href="/space-brief.html">星际简报</a><a href="/ai-brief.html">智能快讯</a><a href="/lab">仿真实验室</a><a href="/resources">资源导航</a></nav><div class="topbar-actions"><a class="lab-link" href="/lab"><span aria-hidden="true">▶</span> 进入仿真实验室</a></div></header>
+<header class="topbar"><a class="brand" href="/"><div class="brand-text"><strong>PhyTwin</strong><small>物理数字孪生</small></div></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a class="active" aria-current="page" href="/space-brief.html">星际简报</a><a href="/ai-brief.html">智能快讯</a><a href="/lab">仿真实验室</a><a href="/resources">资源导航</a></nav><div class="topbar-actions"><span class="site-live-status" title="星际简报与智能快讯每20分钟检查更新"><span class="site-live-dot" aria-hidden="true"></span><span>实时更新中</span></span></div></header>
 <div class="layout">
 <aside aria-label="发布日期月份"><h2>发布月份</h2><div id="dates" class="date-list"></div></aside>
 <main class="main"><div class="eyebrow">SPACE FRONTIER / 星际文明与宇宙探索</div><h1>星际简报</h1><p class="muted">UFO / UAP · 深空探索 · 空间推进 · 引力科学 · 外星生命 · 星际文明</p>

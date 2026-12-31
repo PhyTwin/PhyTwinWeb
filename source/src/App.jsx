@@ -79,10 +79,10 @@ function Shell({ children }) {
           ))}
         </nav>
         <div className="topbar-actions">
-          <Link className="primary-button small" to="/lab">
-            <Play size={13} fill="currentColor" />
-            <span>进入仿真实验室</span>
-          </Link>
+          <span className="site-live-status" title="星际简报与智能快讯每20分钟检查更新">
+            <span className="site-live-dot" aria-hidden="true" />
+            <span>实时更新中</span>
+          </span>
         </div>
       </header>
 
