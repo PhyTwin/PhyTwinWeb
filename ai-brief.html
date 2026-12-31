@@ -51,6 +51,10 @@ h1{font-weight:600;letter-spacing:-.05em;line-height:1.08} .eyebrow{font:600 10p
 .site-live-status {display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(86,225,167,.25);border-radius:7px;background:rgba(86,225,167,.08);color:#91eac0;font-size:13px;font-weight:600;white-space:nowrap;cursor:default}
 .site-live-dot {width:7px;height:7px;flex:none;border-radius:50%;background:#56e1a7;box-shadow:0 0 8px rgba(86,225,167,.65)}
 @media(max-width:760px){.site-live-status{font-size:11px;padding:6px 9px;gap:6px}}
+
+.current-month-spotlight{border-top:1px solid #396581;padding-top:5px;margin-bottom:22px}
+.current-month-spotlight .day-heading h2{color:#a5dcff}
+.fresh-mark{display:block;width:fit-content;border:1px solid #3b6f8c;background:#112d40;color:#a5e0ff;border-radius:6px;font-size:12px;font-weight:600;padding:4px 9px;margin:0 0 10px}
 </style>
 </head><body>
 <header class="topbar"><a class="brand" href="/"><div class="brand-text"><strong>PhyTwin</strong><small>物理数字孪生</small></div></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a href="/space-brief.html">星际简报</a><a class="active" aria-current="page" href="/ai-brief.html">智能快讯</a><a href="/lab">仿真实验室</a><a href="/knowledge-qa.html">知识问答</a><a href="/resources">资源导航</a></nav><div class="topbar-actions"><span class="site-live-status" title="星际简报与智能快讯每20分钟检查更新"><span class="site-live-dot" aria-hidden="true"></span><span>实时更新中</span></span></div></header>
@@ -118,8 +122,28 @@ window.addEventListener('scroll',scheduleMonthSpy,{passive:true});window.addEven
 function renderNav(){const n=$('dates');n.replaceChildren();for(const m of [...new Set(visibleDates.map(monthOf))]){const b=el('button','',monthText(m));b.type='button';b.setAttribute('aria-current',m===monthOf(date)?'true':'false');b.dataset.month=m;b.onclick=()=>selectMonth(m);n.append(b)}syncMonthHighlight(monthOf(date))}
 function renderMediaStack(c,archive){const stack=el('div','media-stack');const media=Array.isArray(c.images)&&c.images.length?c.images:[c];for(const m of media){if(!m||typeof m!=='object')continue;const fig=el('figure');if(m.image&&safeUrl(m.image)){const image=el('img');image.alt=m.caption||c.title;image.loading='lazy';image.referrerPolicy='no-referrer';image.src=safeUrl(m.image);image.addEventListener('error',()=>image.replaceWith(el('div','fallback','本地配图暂不可用，请查看原始来源')),{once:true});fig.append(image)}else{fig.append(el('div','fallback','原图授权待核，仅提供来源'))}const caption=el('figcaption','',m.caption||'');for(const [label,url] of [['图片来源',m.imageSource],['GitHub 图档',m.imageRepo],[m.imageLicenseLabel||'使用许可',m.imageLicense]]){if(typeof url==='string'&&safeUrl(url))caption.append(document.createTextNode(' · '),anchor(label,url))}fig.append(caption);stack.append(fig)}return stack}
 function renderArticle(c,issue={}){const card=el('article','news'+(issue.archive?' archive':''));if(c.color&&/^#[0-9a-f]{6}$/i.test(c.color))card.style.setProperty('--card',c.color);const copy=el('div','copy');copy.append(el('span','label',c.category),el('h3','',c.title),el('p','',c.body));if(c.metrics)copy.append(el('p','metrics',c.metrics));const sources=el('div','sources');sources.append(el('span','',c.source),anchor('阅读原始来源',c.url));if(Array.isArray(c.references)){for(const ref of c.references){if(ref&&typeof ref.label==='string'&&typeof ref.url==='string'&&safeUrl(ref.url))sources.append(anchor(ref.label,ref.url))}}sources.append(el('span','article-time',c.publishedDate+' 发布'));copy.append(sources);card.append(copy);if(!issue.archive)card.append(renderMediaStack(c));return card}
-function appendDay(){if(next>=visibleDates.length){$('more').hidden=true;return}const d=visibleDates[next++],section=el('section','day-feed'),heading=el('div','day-heading'),items=el('div','cards');section.dataset.date=d;heading.append(el('h2','',d),el('span','muted','原文发布日期'));section.append(heading);for(const c of cards.filter(c=>c.publishedDate===d&&matches(c)))items.append(renderArticle(c));section.append(items);$('feed').append(section);$('more').hidden=next>=visibleDates.length;scheduleMonthSpy()}
-function renderFeed(reset){visibleDates=currentDates();if(reset||!visibleDates.includes(date))date=visibleDates[0];renderNav();$('date-label').textContent=date?monthText(monthOf(date))+' 发布':'没有匹配的月份';$('total-label').textContent=cards.filter(matches).length+' 条匹配资讯';$('updated-label').textContent='更新 '+data.updated;$('feed').replaceChildren();next=Math.max(0,visibleDates.indexOf(date));if(!visibleDates.length){$('feed').append(el('p','empty','没有匹配的新闻，请更换搜索词。'));$('more').hidden=true;return}appendDay()}
+
+// This month's newest additions stay above the chronological stream.
+const pinnedURLs=new Set();
+function renderCurrentMonth(){
+ pinnedURLs.clear();const month=(data.updated||'').slice(0,7);
+ if(!month||monthOf(date)!==month||$('search').value.trim())return;
+ const latest=data.issues[data.issues.length-1]||{cards:[]};
+ const byDate=(a,b)=>b.publishedDate.localeCompare(a.publishedDate);
+ const fresh=latest.cards.filter(c=>monthOf(c.publishedDate)===month).sort(byDate);
+ const seen=new Set(fresh.map(c=>c.url));
+ const other=data.issues.flatMap(i=>i.cards).filter(c=>monthOf(c.publishedDate)===month&&!seen.has(c.url)).sort(byDate);
+ const chosen=[...fresh,...other.slice(0,Math.max(0,3-fresh.length))];
+ if(!chosen.length)return;
+ const section=el('section','day-feed current-month-spotlight');section.dataset.date=chosen[0].publishedDate;
+ const head=el('div','day-heading');head.append(el('h2','','本月最新资讯'),el('span','muted','本轮当月新增 '+fresh.length+' 条 · 原文日期保留'));section.append(head);
+ const list=el('div','cards');
+ for(const c of chosen){if(pinnedURLs.has(c.url))continue;pinnedURLs.add(c.url);const article=renderArticle(c);const copy=article.querySelector('.copy');copy.prepend(el('span','fresh-mark',seen.has(c.url)?'本轮新增 · '+c.publishedDate:'本月已刊 · '+c.publishedDate));list.append(article)}
+ section.append(list);$('feed').append(section);
+}
+
+function appendDay(){if(next>=visibleDates.length){$('more').hidden=true;return}const d=visibleDates[next++],section=el('section','day-feed'),heading=el('div','day-heading'),items=el('div','cards');section.dataset.date=d;heading.append(el('h2','',d),el('span','muted','原文发布日期'));section.append(heading);for(const c of cards.filter(c=>c.publishedDate===d&&matches(c)&&!pinnedURLs.has(c.url)))items.append(renderArticle(c));if(!items.children.length){appendDay();return}section.append(items);$('feed').append(section);$('more').hidden=next>=visibleDates.length;scheduleMonthSpy()}
+function renderFeed(reset){visibleDates=currentDates();if(reset||!visibleDates.includes(date))date=visibleDates[0];renderNav();$('date-label').textContent=date?monthText(monthOf(date))+' 发布':'没有匹配的月份';$('total-label').textContent=cards.filter(matches).length+' 条匹配资讯';$('updated-label').textContent='更新 '+data.updated;$('feed').replaceChildren();next=Math.max(0,visibleDates.indexOf(date));pinnedURLs.clear();if(!visibleDates.length){$('feed').append(el('p','empty','没有匹配的新闻，请更换搜索词。'));$('more').hidden=true;return}renderCurrentMonth();appendDay()}
 $('search').addEventListener('input',()=>renderFeed(true));$('more').addEventListener('click',appendDay);
 const params=new URLSearchParams(location.search);const param=params.get('date')||params.get('month');if(allDates.includes(param))date=param;else if(allDates.some(d=>monthOf(d)===param))date=allDates.find(d=>monthOf(d)===param);renderFeed(false);
 if('IntersectionObserver' in window){new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&next<visibleDates.length)appendDay()},{rootMargin:'500px 0px'}).observe($('more'))}
