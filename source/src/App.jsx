@@ -223,58 +223,52 @@ function CapabilitiesContent() {
   )
 }
 
-// 2. 工程装置 (Devices / Projects)
-function Devices() {
-  useDocumentTitle('工程装置')
+// 2. 工程装置：与资源导航共用小型卡片布局
+const engineeringGroup = {
+  key: 'ENGINEERING DEVICES',
+  title: '工程装置 (Engineering Devices)',
+  description: '聚变等离子体及相关重大工程科研设施。',
+  items: devices.map(dev => ({
+    name: dev.name,
+    subtitle: dev.latin,
+    text: dev.facility,
+    tags: [dev.category, dev.location],
+    icon: Atom,
+    id: dev.id
+  }))
+}
+
+function DeviceResourceGroup({ group = engineeringGroup }) {
   return (
-    <>
-      <section className="page-hero section-shell">
-        <Eyebrow>ENGINEERING FACILITIES & MAJOR DEVICES</Eyebrow>
-        <h1>真实前沿重大工程装置与聚变装备</h1>
-        <p>聚焦全超导托卡马克、先进仿星器、场反向位形（FRC）、高场超导磁体与大型跨声速风洞等国家重大科技基础设施。</p>
-      </section>
-
-      <section className="section-shell device-list">
-        {devices.map((dev, i) => (
-          <article className="device-card" key={dev.id}>
-            <div className="device-header">
-              <div className="device-title-wrap">
-                <span className="device-badge">{dev.category}</span>
-                <h2>{dev.name}</h2>
-                <small className="device-latin">{dev.latin}</small>
-              </div>
-              <div className="device-status-tag">
-                <span className="status-dot" />
-                <span>{dev.status}</span>
-              </div>
+    <div className="resource-group">
+      <header>
+        <span>{group.key}</span>
+        <div><h2>{group.title}</h2><p>{group.description}</p></div>
+      </header>
+      <div className="resource-grid">
+        {group.items.map(item => (
+          <article className="resource-card engineering-resource-card" key={item.id}>
+            <div className="resource-card-top">
+              <span className="resource-icon"><Atom size={20} /></span>
             </div>
-
-            <p className="device-highlight">{dev.highlight}</p>
-
-            <div className="device-specs-grid">
-              {dev.specs.map(([lbl, val]) => (
-                <div className="spec-item" key={lbl}>
-                  <span>{lbl}</span>
-                  <strong>{val}</strong>
-                </div>
-              ))}
-            </div>
-
-            <div className="device-footer">
-              <div className="device-meta">
-                <span><strong>依托机构：</strong>{dev.facility}</span>
-                <span><strong>地理位置：</strong>{dev.location}</span>
-              </div>
-              <div className="device-sim-scope">
-                <b>仿真对标范围：</b>
-                <p>{dev.simScope}</p>
-              </div>
+            <small>{item.subtitle}</small>
+            <h3>{item.name}</h3>
+            <p>{item.text}</p>
+            <div className="resource-tags">
+              {item.tags.map(tag => <span key={tag}>{tag}</span>)}
             </div>
           </article>
         ))}
-      </section>
-    </>
+      </div>
+    </div>
   )
+}
+
+function Devices() {
+  useDocumentTitle('工程装置')
+  return <div className="resources-page compact-resources">
+    <section className="section-shell resource-directory"><DeviceResourceGroup /></section>
+  </div>
 }
 
 // 3. 资源导航 (Fusion Hub / Resources)
@@ -350,7 +344,8 @@ function Resources() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('ALL')
 
-  const visibleGroups = resourceGroups
+  const groups = [engineeringGroup, ...resourceGroups]
+  const visibleGroups = groups
     .map(group => ({
       ...group,
       items: group.items.filter(
@@ -364,22 +359,7 @@ function Resources() {
     .filter(group => group.items.length > 0)
 
   return (
-    <div className="resources-page">
-      <section className="resource-hero section-shell">
-        <div>
-          <Eyebrow>FUSION & ENGINEERING SIMULATION HUB</Eyebrow>
-          <h1>聚变与多物理场仿真导航器</h1>
-          <p>
-            全面汇集<strong>聚变代码库（MHD / 动理学 / 边缘输运）</strong>、<strong>开源连续介质多物理场工具（CFD / FEM）</strong>与<strong>全球重大聚变装置主体与创新企业</strong>。
-          </p>
-        </div>
-      </section>
-
-      <section className="section-shell" aria-label="资源入口" style={{display: 'flex', flexWrap: 'wrap', gap: '12px', marginBottom: '24px'}}>
-        <Link className="primary-button" to="/projects">工程装置 <ChevronRight size={16} /></Link>
-        <a className="primary-button" href="/space-brief.html">星际简报 <ChevronRight size={16} /></a>
-      </section>
-
+    <div className="resources-page compact-resources">
       {/* 搜索与分类 Tab */}
       <section className="section-shell resource-search">
         <label>
@@ -392,7 +372,7 @@ function Resources() {
           />
         </label>
         <div className="category-filter-bar">
-          {['ALL', ...resourceGroups.map(g => g.key)].map(k => (
+          {['ALL', ...groups.map(g => g.key)].map(k => (
             <button
               key={k}
               className={category === k ? 'active' : ''}
@@ -406,7 +386,9 @@ function Resources() {
 
       {/* 资源卡片网格 */}
       <section className="section-shell resource-directory">
-        {visibleGroups.map(group => (
+        {visibleGroups.map(group => group.key === engineeringGroup.key ? (
+          <DeviceResourceGroup key={group.key} group={group} />
+        ) : (
           <div className="resource-group" key={group.key}>
             <header>
               <span>{group.key}</span>

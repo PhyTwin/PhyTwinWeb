@@ -609,3 +609,12 @@ main, footer { background:#06101c; }
 .site-live-status {display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(86,225,167,.25);border-radius:7px;background:rgba(86,225,167,.08);color:#91eac0;font-size:13px;font-weight:600;white-space:nowrap;cursor:default}
 .site-live-dot {width:7px;height:7px;flex:none;border-radius:50%;background:#56e1a7;box-shadow:0 0 8px rgba(86,225,167,.65)}
 @media(max-width:760px){.site-live-status{font-size:11px;padding:6px 9px;gap:6px}}
+
+/* Resource directory: compact start, shared grid for engineering facilities. */
+.compact-resources .resource-search {padding-top:25px;}
+.compact-resources .resource-directory {padding-block:35px 30px;gap:64px;}
+.engineering-resource-card { min-height:240px; cursor:default; }
+.engineering-resource-card:hover { transform:none;box-shadow:none; }
+.engineering-resource-card>small { margin-top:20px; }
+.engineering-resource-card .resource-tags { padding-top:18px; }
+@media(max-width:760px){.compact-resources .resource-directory {padding-block:25px 25px;gap:40px}.engineering-resource-card{min-height:210px}}
