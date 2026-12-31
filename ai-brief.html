@@ -101,12 +101,13 @@ function syncMonthHighlight(m){
 function visibleMonth(){
  const sections=[...$('feed').querySelectorAll('.day-feed[data-date]')];
  if(!sections.length)return;
- const top=document.querySelector('.top');const anchor=Math.max(0,top?top.getBoundingClientRect().bottom:0)+18;
+ const top=document.querySelector('header.topbar,header.top');const anchor=Math.max(0,top?top.getBoundingClientRect().bottom:0)+18;
  let chosen=sections[0];
  for(const section of sections){
    if(section.getBoundingClientRect().top<=anchor)chosen=section;
    else break;
  }
+ if(window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-12)chosen=sections[sections.length-1];
  syncMonthHighlight(monthOf(chosen.dataset.date));
 }
 function scheduleMonthSpy(){if(monthFrame)return;monthFrame=requestAnimationFrame(()=>{monthFrame=0;visibleMonth()})}
