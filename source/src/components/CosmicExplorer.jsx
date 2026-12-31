@@ -738,19 +738,18 @@ export default function CosmicExplorer() {
           <div className="cosmic-copy">
             <span>PHYTWIN / COMPUTABLE UNIVERSE</span>
             <h1>
-              <span className="hero-title-line">物理宇宙很可能</span>
-              <span className="hero-title-line">是一场数字孪生！</span>
+              <span className="hero-title-line">物理宇宙</span>
+              <span className="hero-title-line">很可能</span>
+              <span className="hero-title-line">是一场</span>
+              <span className="hero-title-line">数字孪生！</span>
             </h1>
             <p>
-              从连续场到电荷质量涌现，从太阳系到银河系四大主旋臂——以严谨的天文与流体力学坐标，把宇宙从控制方程构建为可交互的数字孪生。
+              小到量子世界与分子，大到银河系与整个宇宙，物理规律一直牢牢的约束着整个世界的运作！
             </p>
             <div>
               <button onClick={() => setSelected('galaxy')}>
                 全览银河系 <Maximize2 size={15} />
               </button>
-              <Link to="/lab">
-                进入实时实验室 <ArrowRight size={15} />
-              </Link>
             </div>
           </div>
           <GalaxyAnchorLayer onSelect={openObject} anchorRefs={anchorRefs} armRefs={armRefs} />
