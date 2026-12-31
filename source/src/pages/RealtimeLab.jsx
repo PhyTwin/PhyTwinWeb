@@ -21,16 +21,16 @@ function Stage({id,p,mode,viewKey,cameraView}){
   const camera=new THREE.PerspectiveCamera(40,1,.05,160);camera.position.set(10,8,13)
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace
   el.appendChild(renderer.domElement)
-  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.09;controls.minDistance=2;controls.maxDistance=65
+  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=false;controls.minDistance=2;controls.maxDistance=65
   scene.add(new THREE.HemisphereLight(0xc2e6ff,0x28303d,2.4))
   const key=new THREE.DirectionalLight(0xe9f9ff,3);key.position.set(7,13,9);scene.add(key)
   const rim=new THREE.DirectionalLight(0x82b7dd,2);rim.position.set(-9,4,-7);scene.add(rim)
   const grid=new THREE.GridHelper(18,18,0x4b6c85,0x243647);grid.position.y=-4.1;scene.add(grid)
-  const obj=new THREE.Group();scene.add(obj);world.current={renderer,scene,camera,controls,obj}
-  const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+  const obj=new THREE.Group();scene.add(obj);const render=()=>renderer.render(scene,camera);world.current={renderer,scene,camera,controls,obj,render};controls.addEventListener('change',render)
+  const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);render()}
   const observer=new ResizeObserver(resize);observer.observe(el);resize()
-  let raf;const render=()=>{controls.update();renderer.render(scene,camera);raf=requestAnimationFrame(render)};render()
-  return()=>{cancelAnimationFrame(raf);observer.disconnect();controls.dispose();scene.traverse(x=>{x.geometry?.dispose();if(x.material) x.material.dispose?.()});renderer.dispose();renderer.domElement.remove();world.current=null}
+  render()
+  return()=>{observer.disconnect();controls.removeEventListener('change',render);controls.dispose();scene.traverse(x=>{x.geometry?.dispose();if(x.material) x.material.dispose?.()});renderer.dispose();renderer.domElement.remove();world.current=null}
  },[])
  useEffect(()=>{
   const w=world.current;if(!w)return
@@ -55,12 +55,12 @@ function Stage({id,p,mode,viewKey,cameraView}){
    host.current.dataset.deviceParts=String(parts)
   }else{host.current.dataset.deviceBounds='';host.current.dataset.deviceParts='0'}
   host.current.dataset.viewMode=mode
-  const b=g.boundingBox;host.current.dataset.geometryBounds=[...b.min.toArray(),...b.max.toArray()].map(x=>x.toFixed(4)).join(',')
+  const b=g.boundingBox;host.current.dataset.geometryBounds=[...b.min.toArray(),...b.max.toArray()].map(x=>x.toFixed(4)).join(',');w.render()
  },[id,p,mode])
  useEffect(()=>{
   const w=world.current;if(!w)return
   const poses={iso:[10,8,13],top:[0,20,.001],front:[0,0,20],side:[20,0,0]}
-  w.camera.position.set(...poses[cameraView]);w.controls.target.set(0,0,0);w.controls.update()
+  w.camera.position.set(...poses[cameraView]);w.controls.target.set(0,0,0);w.controls.update();w.render()
  },[id,viewKey,cameraView])
  return <div className="fusion-stage"><div ref={host} className="fusion-gl" aria-label="随参数实时变化的三维装置和等离子体边界"/><div className="fusion-stage-label">结构与边界联动示意 · 非工程尺寸/磁平衡求解</div>{error&&<p className="fusion-error">{error}</p>}<div className="fusion-stage-hint">拖动旋转 · 滚轮缩放 · 右键平移</div></div>
 }

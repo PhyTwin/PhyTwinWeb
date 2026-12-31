@@ -617,3 +617,5 @@ main, footer { background:#06101c; }
 .realtime-lab-page .hud-layer-controls{top:auto;bottom:42px;right:10px;left:10px;max-width:max-content}
 .realtime-lab-page .hud-camera-hint{bottom:8px}
 }
+
+.cosmic-copy h1 .hero-title-line{display:block;white-space:nowrap}@media(max-width:760px){.cosmic-copy h1{font-size:clamp(28px,9.5vw,50px)}}

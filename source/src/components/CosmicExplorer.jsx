@@ -738,9 +738,8 @@ export default function CosmicExplorer() {
           <div className="cosmic-copy">
             <span>PHYTWIN / COMPUTABLE UNIVERSE</span>
             <h1>
-              给我们无限算力，
-              <br />
-              模拟宇宙级物理数字孪生。
+              <span className="hero-title-line">物理宇宙很可能</span>
+              <span className="hero-title-line">是一场数字孪生！</span>
             </h1>
             <p>
               从连续场到电荷质量涌现，从太阳系到银河系四大主旋臂——以严谨的天文与流体力学坐标，把宇宙从控制方程构建为可交互的数字孪生。
