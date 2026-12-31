@@ -45,7 +45,7 @@ h1{font-weight:600;letter-spacing:-.05em;line-height:1.08} .eyebrow{font:600 10p
 <body>
 <header class="topbar"><a class="brand" href="/"><div class="brand-text"><strong>PhyTwin</strong><small>物理数字孪生</small></div></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a class="active" aria-current="page" href="/space-brief.html">星际简报</a><a href="/ai-brief.html">智能快讯</a><a href="/lab">仿真实验室</a><a href="/resources">资源导航</a></nav><div class="topbar-actions"><a class="lab-link" href="/lab"><span aria-hidden="true">▶</span> 进入仿真实验室</a></div></header>
 <div class="layout">
-<aside aria-label="发布日期"><h2>发布日期</h2><div id="dates" class="date-list"></div></aside>
+<aside aria-label="发布日期月份"><h2>发布月份</h2><div id="dates" class="date-list"></div></aside>
 <main class="main"><div class="eyebrow">SPACE FRONTIER / 星际文明与宇宙探索</div><h1>星际简报</h1><p class="muted">UFO / UAP · 深空探索 · 空间推进 · 引力科学 · 外星生命 · 星际文明</p>
 <div class="meta"><span id="date-label"></span><span id="total-label"></span><span id="updated-label"></span></div>
 <input id="search" type="search" placeholder="搜索新闻、关键词、来源" aria-label="搜索新闻">
@@ -62,9 +62,11 @@ const el=(tag,cls,txt)=>{let n=document.createElement(tag);if(cls)n.className=cl
 function safeUrl(url){try{let u=new URL(url,location.origin);return ['https:','http:'].includes(u.protocol)&&(!url.startsWith('/')||u.origin===location.origin)?u.href:null}catch{return null}}
 function anchor(label,url){let a=el('a','',label),v=safeUrl(url);if(v){a.href=v}return a}
 function dayIssues(d){return data.issues.map(i=>({...i,cards:i.cards.filter(c=>c.publishedDate===d)})).filter(i=>i.cards.length).sort((a,b)=>(b.date+' '+b.time).localeCompare(a.date+' '+a.time))}
-function setDate(d){date=d;$('search').value='';renderFeed();window.scrollTo({top:0,behavior:'auto'})}
+function monthOf(d){return d?d.slice(0,7):''}
+function monthText(m){return m?m.replace('-', '年')+'月':''}
+function selectMonth(m){date=allDates.find(d=>monthOf(d)===m)||allDates[0];$('search').value='';renderFeed();window.scrollTo({top:0,behavior:'auto'})}
 function button(label,active,fn){const b=el('button','',label);b.type='button';b.setAttribute('aria-current',active?'true':'false');b.addEventListener('click',fn);return b}
-function renderNav(){const dates=$('dates');dates.replaceChildren();for(const d of allDates){dates.append(button(d,d===date,()=>setDate(d)))}}
+function renderNav(){const dates=$('dates');dates.replaceChildren();for(const m of [...new Set(allDates.map(monthOf))]){dates.append(button(monthText(m),m===monthOf(date),()=>selectMonth(m)))}}
 function illustration(){const holder=el('div','fallback');holder.innerHTML='<svg class="diagram" viewBox="0 0 280 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="视觉尾迹与实物区别的原创示意"><rect width="280" height="150" fill="#0e2135"/><circle cx="95" cy="68" r="17" fill="#b7d6ed"/><path d="M80 68 H30" stroke="#b7d6ed" opacity=".35" stroke-width="12" stroke-linecap="round" stroke-dasharray="5 7"/><circle cx="214" cy="68" r="17" fill="#b7d6ed"/><path d="M148 68 H171" stroke="#64c4ff" stroke-width="2"/><text x="58" y="113" font-size="12" fill="#c5d9ec">影像尾迹</text><text x="186" y="113" font-size="12" fill="#c5d9ec">可能实物</text><text x="11" y="17" font-size="10" fill="#87abc7">说明示意 · 非实拍</text></svg>';return holder}
 function uapStats(){const holder=el('div','fallback');holder.innerHTML='<svg viewBox="0 0 300 195" width="100%" role="img" aria-label="AARO公开报告统计：已结案中气球75%，报告形态为光点46%、球状31%、碟状1%"><rect width="300" height="195" rx="9" fill="#0d2135"/><text x="12" y="18" fill="#9abcd5" font-size="11">已结案：气球占比</text><rect x="12" y="27" width="205" height="18" rx="3" fill="#203a51"/><rect x="12" y="27" width="154" height="18" rx="3" fill="#63c7ff"/><text x="224" y="41" fill="#ecf4ff" font-size="13">75%</text><line x1="12" x2="288" y1="59" y2="59" stroke="#385068"/><text x="12" y="74" fill="#9abcd5" font-size="11">报告形态：占全部形态报告比例</text><text x="12" y="96" font-size="11" fill="#c9d6e6">光点</text><rect x="55" y="85" width="175" height="12" rx="2" fill="#203a51"/><rect x="55" y="85" width="81" height="12" rx="2" fill="#f4c56b"/><text x="237" y="96" fill="#ecf4ff" font-size="12">46%</text><text x="12" y="118" font-size="11" fill="#c9d6e6">球状</text><rect x="55" y="107" width="175" height="12" rx="2" fill="#203a51"/><rect x="55" y="107" width="54" height="12" rx="2" fill="#8dafff"/><text x="237" y="118" fill="#ecf4ff" font-size="12">31%</text><text x="12" y="140" font-size="11" fill="#c9d6e6">碟状</text><rect x="55" y="129" width="175" height="12" rx="2" fill="#203a51"/><rect x="55" y="129" width="2" height="12" fill="#48d6a4"/><text x="237" y="140" fill="#ecf4ff" font-size="12">1%</text><text x="12" y="169" fill="#b6c8df" font-size="11">两组比例分母不同，不可相加。</text><text x="12" y="183" fill="#87abc7" font-size="10">数据：AARO公开统计 · 原创绘图</text></svg>';return holder}
 function renderMediaStack(c,archive){const stack=el('div','media-stack');const media=Array.isArray(c.images)&&c.images.length?c.images:[c];for(const m of media){if(!m||typeof m!=='object')continue;const fig=el('figure');if(m.image&&safeUrl(m.image)){const image=el('img');image.alt=m.caption||c.title;image.loading='lazy';image.referrerPolicy='no-referrer';image.src=safeUrl(m.image);image.addEventListener('error',()=>image.replaceWith(el('div','fallback','本地配图暂不可用，请查看原始来源')),{once:true});fig.append(image)}else{fig.append(el('div','fallback','原图授权待核，仅提供来源'))}const caption=el('figcaption','',m.caption||'');for(const [label,url] of [['图片来源',m.imageSource],['GitHub 图档',m.imageRepo],[m.imageLicenseLabel||'使用许可',m.imageLicense]]){if(typeof url==='string'&&safeUrl(url))caption.append(document.createTextNode(' · '),anchor(label,url))}fig.append(caption);stack.append(fig)}return stack}
@@ -81,11 +83,11 @@ function appendDay(){
   $('feed').append(section);$('more').hidden=nextDateIndex>=allDates.length;
 }
 function renderFeed(){
-  renderNav();$('date-label').textContent=date+' 发布';$('total-label').textContent=dayIssues(date).reduce((n,i)=>n+i.cards.length,0)+'条资讯';$('updated-label').textContent='更新 '+data.updated;$('feed').replaceChildren();
+  renderNav();$('date-label').textContent=monthText(monthOf(date))+' 发布';$('total-label').textContent=allDates.filter(d=>monthOf(d)===monthOf(date)).reduce((n,d)=>n+dayIssues(d).reduce((s,i)=>s+i.cards.length,0),0)+'条资讯';$('updated-label').textContent='更新 '+data.updated;$('feed').replaceChildren();
   nextDateIndex=Math.max(0,allDates.indexOf(date));appendDay();
 }
 $('more').addEventListener('click',appendDay);
 $('search').addEventListener('input',renderFeed);
-const params=new URLSearchParams(location.search);date=allDates.includes(params.get('date'))?params.get('date'):allDates[0];renderFeed();
+const params=new URLSearchParams(location.search);const requested=params.get('date')||params.get('month');date=allDates.includes(requested)?requested:allDates.find(d=>monthOf(d)===requested)||allDates[0];renderFeed();
 if('IntersectionObserver' in window){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&nextDateIndex<allDates.length)appendDay()},{rootMargin:'500px 0px'});observer.observe($('more'))}
 </script></body></html>
