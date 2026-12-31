@@ -1,352 +1,78 @@
-import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react'
-import {
-  Play, Pause, RotateCcw, Save, Download, Gauge, Check,
-  Atom, Waves, Layers3, Boxes, Activity, RefreshCw, Cpu
-} from 'lucide-react'
-import { presets, modelMeta, modelTheory, runSolver, downloadResult } from '../lib/solver.js'
-import UnifiedField3D from '../components/UnifiedField3D.jsx'
-
-const Plot = lazy(() => import('../components/Plot.jsx'))
-
-const plotConfig = {
-  responsive: true,
-  displayModeBar: false
+import React, {useEffect,useRef,useState,useMemo} from 'react'
+import * as THREE from 'three'
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
+import {models,geometryPoint,dimensions} from '../lib/fusionGeometry.js'
+import './fusion-lab.css'
+const defaults=id=>Object.fromEntries(models[id].fields.map(f=>[f.key,f.value]))
+const fmt=x=>Number(x).toFixed(3).replace(/\.?0+$/,'')
+function surfaceGeometry(id,p){
+ const U=120,V=64,positions=[],indices=[]
+ for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){positions.push(...geometryPoint(id,p,i/U*Math.PI*2,j/V*(id==='frc'?Math.PI:Math.PI*2)))}
+ for(let i=0;i<U;i++)for(let j=0;j<V;j++){const a=i*(V+1)+j,b=a+V+1;indices.push(a,b,a+1,b,b+1,a+1)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingBox();return g
 }
-
-const plotLayout = {
-  font: { family: 'IBM Plex Mono, monospace', color: '#9bb3c8', size: 10 },
-  paper_bgcolor: 'rgba(0,0,0,0)',
-  plot_bgcolor: 'rgba(0,0,0,0)',
-  margin: { l: 55, r: 25, t: 36, b: 42 },
-  hoverlabel: { bgcolor: '#081726', font: { color: '#ebf5ff' } }
-}
-
-const parameterFieldsByMode = {
-  plasma: [
-    ['majorRadius', '大半径 R₀', 'm', 0.1, 1.0, 15.0],
-    ['minorRadius', '小半径 a', 'm', 0.05, 0.2, 5.0],
-    ['plasmaCurrent', '等离子体电流 Iₚ', 'MA', 0.5, 0.5, 30.0],
-    ['toroidalField', '轴上磁场 B₀', 'T', 0.1, 1.0, 20.0],
-    ['elongation', '截面拉长比 κ', '—', 0.05, 1.0, 2.5],
-    ['auxPower', '辅助加热功率 P_aux', 'MW', 1.0, 5.0, 100.0]
-  ],
-  frc: [
-    ['separatrixRadius', '分界面半径 r_s', 'm', 0.05, 0.2, 2.0],
-    ['length', '闭合等离子体长度 L', 'm', 0.2, 1.0, 10.0],
-    ['externalField', '外部约束场 B_e', 'T', 0.1, 0.2, 5.0],
-    ['ionTemp', '平均离子温度 T_i', 'keV', 0.1, 0.5, 20.0],
-    ['nbiPower', '中性束注入功率', 'MW', 1.0, 1.0, 50.0]
-  ],
-  stellarator: [
-    ['majorRadius', '仿星器主半径 R₀', 'm', 0.1, 1.0, 15.0],
-    ['minorRadius', '等效小半径 a', 'm', 0.05, 0.1, 3.0],
-    ['fieldStrength', '主磁场强度 B₀', 'T', 0.1, 1.0, 10.0],
-    ['iotaEdge', '边缘旋转变换 ι_a', '—', 0.02, 0.5, 1.5],
-    ['auxPower', '高频加热功率', 'MW', 1.0, 2.0, 50.0]
-  ],
-  em: [
-    ['turns', '线圈匝数 N', 'turn', 1, 1, 500],
-    ['current', '直流电流 I', 'A', 0.5, 1, 200],
-    ['radius', '线圈半径 a', 'm', 0.01, 0.05, 2.0],
-    ['length', '绕组长度 L', 'm', 0.02, 0.1, 3.0]
-  ],
-  gas: [
-    ['speed', '自由来流速度 U∞', 'm/s', 1, 5, 300],
-    ['density', '气体密度 ρ', 'kg/m³', 0.01, 0.1, 5.0],
-    ['radius', '圆柱迎风半径 a', 'm', 0.01, 0.02, 1.0]
-  ],
-  pipe: [
-    ['velocity', '平均流速 Ū', 'm/s', 0.01, 0.01, 2.0],
-    ['diameter', '管道内径 D', 'm', 0.002, 0.005, 0.2],
-    ['density', '工质流体密度', 'kg/m³', 10, 500, 2000],
-    ['length', '管道长度 L', 'm', 0.1, 0.2, 10.0]
-  ],
-  thermal: [
-    ['length', '实体长度 L', 'm', 0.02, 0.1, 2.0],
-    ['width', '实体宽度 W', 'm', 0.02, 0.1, 2.0],
-    ['height', '实体高度 H', 'm', 0.02, 0.1, 1.5],
-    ['cold', '边界冷却温度 T_c', 'K', 1, 200, 500],
-    ['conductivity', '导热系数 k', 'W/(m·K)', 0.5, 1, 400]
-  ],
-  ocean: [
-    ['current', '洋流迁移速度 U', 'm/s', 0.05, 0.05, 3.0],
-    ['diffusivity', '水平涡扩散 Kh', 'm²/s', 0.2, 0.5, 50.0],
-    ['mass', '释放核素质量 M', 'kg', 10, 10, 5000],
-    ['time', '扩散演化时间 t', 's', 600, 600, 86400]
-  ]
-}
-
-export default function RealtimeLab() {
-  const [mode, setMode] = useState('plasma')
-  const [paramsByMode, setParamsByMode] = useState(presets)
-  const [running, setRunning] = useState(true)
-  const [resetKey, setResetKey] = useState(0)
-
-  useEffect(() => {
-    document.title = '仿真实验室｜PhyTwin 物理数字孪生'
-  }, [])
-
-  const params = paramsByMode[mode]
-  const meta = modelMeta[mode]
-  const theory = modelTheory[mode]
-
-  const solution = useMemo(() => {
-    try {
-      return { result: runSolver(mode, params), error: '' }
-    } catch (e) {
-      return { result: null, error: e.message }
-    }
-  }, [mode, params, resetKey])
-
-  const { result, error } = solution
-
-  const updateParam = (key, val) => {
-    const num = parseFloat(val)
-    setParamsByMode(prev => ({
-      ...prev,
-      [mode]: {
-        ...prev[mode],
-        [key]: isNaN(num) ? val : num
-      }
-    }))
+function Stage({id,p,mode,viewKey,cameraView}){
+ const host=useRef(null),world=useRef(null),[error,setError]=useState('')
+ useEffect(()=>{
+  const el=host.current;let renderer
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true})}catch(e){setError('本浏览器未能初始化 WebGL；数值几何计算仍可使用。');return}
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#0c141e')
+  const camera=new THREE.PerspectiveCamera(40,1,.05,160);camera.position.set(13,10,16)
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.outputColorSpace=THREE.SRGBColorSpace
+  el.appendChild(renderer.domElement)
+  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.09;controls.minDistance=2;controls.maxDistance=65
+  scene.add(new THREE.HemisphereLight(0xc2e6ff,0x28303d,2.4))
+  const key=new THREE.DirectionalLight(0xe9f9ff,3);key.position.set(7,13,9);scene.add(key)
+  const rim=new THREE.DirectionalLight(0x82b7dd,2);rim.position.set(-9,4,-7);scene.add(rim)
+  const grid=new THREE.GridHelper(18,18,0x4b6c85,0x243647);grid.position.y=-4.1;scene.add(grid)
+  const obj=new THREE.Group();scene.add(obj);world.current={renderer,scene,camera,controls,obj}
+  const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+  const observer=new ResizeObserver(resize);observer.observe(el);resize()
+  let raf;const render=()=>{controls.update();renderer.render(scene,camera);raf=requestAnimationFrame(render)};render()
+  return()=>{cancelAnimationFrame(raf);observer.disconnect();controls.dispose();scene.traverse(x=>{x.geometry?.dispose();if(x.material) x.material.dispose?.()});renderer.dispose();renderer.domElement.remove();world.current=null}
+ },[])
+ useEffect(()=>{
+  const w=world.current;if(!w)return
+  for(const item of [...w.obj.children]){w.obj.remove(item);item.geometry?.dispose();item.material?.dispose()}
+  const g=surfaceGeometry(id,p),color=models[id].color
+  const material=new THREE.MeshStandardMaterial({color,metalness:.15,roughness:.36,side:THREE.DoubleSide,transparent:mode==='xray',opacity:mode==='xray'?.38:1,wireframe:mode==='wire'})
+  w.obj.add(new THREE.Mesh(g,material))
+  if(mode!=='wire'){
+   // A sparse structural mesh makes actual shape changes visible, not a computed field.
+   const rings=[];const count=id==='frc'?12:24
+   for(let i=0;i<count;i++){
+    const phi=i/count*2*Math.PI,pts=[];for(let j=0;j<=64;j++)pts.push(new THREE.Vector3(...geometryPoint(id,p,phi,j/64*(id==='frc'?Math.PI:2*Math.PI))))
+    const geo=new THREE.BufferGeometry().setFromPoints(pts);w.obj.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xe6f6ff,transparent:true,opacity:mode==='xray'?.65:.24})))
+   }
   }
-
-  const resetMode = () => {
-    setParamsByMode(prev => ({ ...prev, [mode]: presets[mode] }))
-    setResetKey(k => k + 1)
-  }
-
-  return (
-    <div className="realtime-lab-page">
-      {/* 顶部主横幅 */}
-      <header className="lab-hero section-shell">
-        <div>
-          <h1>仿真实验室</h1>
-          <p>选择模型，调整参数，实时查看三维示意。</p>
-        </div>
-      </header>
-
-      {/* 实验室主工具栏 */}
-      <section className="section-shell lab-shell">
-        <div className="lab-toolbar">
-          {/* 聚变位形与连续介质模型切换 Tab */}
-          <label className="lab-model-picker">
-            <span>模型选择</span>
-            <select className="lab-model-select" value={mode} onChange={e => setMode(e.target.value)}>
-              {Object.entries(modelMeta).map(([key, item]) => <option value={key} key={key}>{item.name}</option>)}
-            </select>
-          </label>
-
-          <div className="lab-toolbar-actions">
-            <button className="icon-btn" onClick={() => setRunning(!running)}>
-              {running ? <Pause size={15} /> : <Play size={15} />}
-              <span>{running ? '暂停示踪' : '恢复示踪'}</span>
-            </button>
-            <button className="icon-btn" onClick={resetMode}>
-              <RotateCcw size={15} />
-              <span>重置参数</span>
-            </button>
-            <button
-              className="icon-btn primary"
-              onClick={() => downloadResult(result)}
-              disabled={!result}
-            >
-              <Download size={15} />
-              <span>导出 JSON</span>
-            </button>
-          </div>
-        </div>
-
-        {/* 仿真主工作台网格 */}
-        <div className="lab-workspace">
-          {/* 左侧：物理参数控制台 */}
-          <aside className="lab-controls">
-            <div className="lab-panel-heading">
-              <h3>模型参数</h3>
-              <p>拖动滑块即可更新视图</p>
-            </div>
-
-            {error && <div className="lab-error">{error}</div>}
-
-            <div className="lab-parameter-list">
-              {(parameterFieldsByMode[mode] || []).map(([key, label, unit, step, min, max]) => (
-                <div className="lab-param-item" key={key}>
-                  <div className="lab-param-header">
-                    <label htmlFor={`lab-${key}`}>{label}</label>
-                    <span className="param-value-tag">
-                      {params[key]} <small>{unit}</small>
-                    </span>
-                  </div>
-                  <input
-                    id={`lab-${key}`}
-                    type="range"
-                    step={step}
-                    min={min}
-                    max={max}
-                    value={params[key] ?? min}
-                    onChange={e => updateParam(key, e.target.value)}
-                  />
-                </div>
-              ))}
-            </div>
-
-            {/* 控制方程与理论摘要 */}
-            {theory && (
-              <details className="lab-theory-box">
-                <summary>公式与假设</summary>
-                {theory.equations.map((eq, i) => (
-                  <code key={i}>{eq}</code>
-                ))}
-                <p className="theory-notes">{theory.assumptions}</p>
-              </details>
-            )}
-          </aside>
-
-          {/* 中间：3D 可交互高精度几何与粒子场 */}
-          <main className="lab-viewport">
-            <div className="viewport-hud top-left">
-              <b>三维预览</b>
-            </div>
-
-            <div className="viewport-canvas-wrapper">
-              {result && <UnifiedField3D result={result} running={running} />}
-            </div>
-
-            <div className="field-legend unified">
-              <span>{meta.legend}</span>
-              <div className="legend-gradient" />
-              <div className="legend-labels">
-                <small>LOW</small>
-                <small>{meta.unit}</small>
-                <small>HIGH</small>
-              </div>
-            </div>
-          </main>
-
-          {/* 右侧：诊断指标与工程参数表 */}
-          <details className="lab-diagnostics">
-            <summary>计算结果与模型尺寸</summary>
-
-            {result && (
-              <>
-                <div className="lab-metrics">
-                  {result.stats.map(([lbl, val, unit], i) => (
-                    <div className={i === 0 ? 'lab-metric accent' : 'lab-metric'} key={lbl}>
-                      <span>{lbl}</span>
-                      <strong>{val}</strong>
-                      <small>{unit}</small>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="dimension-table">
-                  <span>模型尺寸与属性</span>
-                  {result.dimensions.map(([lbl, val, unit]) => (
-                    <div key={lbl}>
-                      <b>{lbl}</b>
-                      <em>{val} {unit}</em>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="lab-scope-note">
-                  <Gauge size={18} />
-                  <div>
-                    <b>示意结果</b>
-                    <p>{result.insight}</p>
-                  </div>
-                </div>
-              </>
-            )}
-          </details>
-        </div>
-
-        {/* 底部：Nature 风格 2D 二维切片云图与径向剖面曲线 */}
-        {result && (
-          <details className="lab-scientific-post" onToggle={() => window.dispatchEvent(new Event("resize"))}>
-            <summary>二维云图与剖面</summary>
-            <header>
-              <span>03 / 2D SCIENTIFIC VISUALIZATION</span>
-              <h2>二维截面与曲线</h2>
-              <p>当前演示参数下的可视化参考。</p>
-            </header>
-
-            <div className="research-plot-grid">
-              <div aria-label={`${meta.name} 二维物理场云图`}>
-                <Suspense fallback={<div className="plot-skeleton" />}>
-                  <Plot
-                    data={[{
-                      x: result.x,
-                      y: result.y,
-                      z: result.z,
-                      type: 'heatmap',
-                      connectgaps: false,
-                      colorscale: [
-                        [0, '#071c48'],
-                        [0.25, '#058fc2'],
-                        [0.5, '#2ed1a8'],
-                        [0.75, '#f7c940'],
-                        [1, '#e6331f']
-                      ],
-                      colorbar: {
-                        title: { text: meta.unit },
-                        thickness: 10,
-                        outlinewidth: 0
-                      },
-                      hovertemplate: 'x=%{x:.4g}<br>y=%{y:.4g}<br>value=%{z:.4g}<extra></extra>'
-                    }]}
-                    layout={{
-                      ...plotLayout,
-                      title: { text: `(a) ${meta.name} 截面 ${meta.legend}`, x: 0.02, font: { size: 12 } },
-                      xaxis: {
-                        title: (mode === 'plasma' || mode === 'stellarator') ? '大半径 R (m)' : (mode === 'em' || mode === 'frc') ? '径向位置 r (m)' : (mode === 'ocean') ? '沿水流距离 x (km)' : '空间坐标 x (m)',
-                        gridcolor: '#1b3345'
-                      },
-                      yaxis: {
-                        title: (mode === 'plasma' || mode === 'stellarator') ? '垂直高度 Z (m)' : (mode === 'em' || mode === 'frc') ? '轴向位置 z (m)' : (mode === 'ocean') ? '横向跨度 y (km)' : '空间坐标 y (m)',
-                        gridcolor: '#1b3345'
-                      },
-                      height: 380
-                    }}
-                    config={plotConfig}
-                    style={{ width: '100%' }}
-                  />
-                </Suspense>
-              </div>
-
-              <div aria-label={`${meta.name} 定量剖面曲线`}>
-                <Suspense fallback={<div className="plot-skeleton" />}>
-                  <Plot
-                    data={[{
-                      x: result.curveX,
-                      y: result.curveY,
-                      type: 'scatter',
-                      mode: 'lines',
-                      line: { color: '#62d9ff', width: 2.6 },
-                      name: result.curveTitle
-                    }]}
-                    layout={{
-                      ...plotLayout,
-                      title: { text: `(b) ${result.curveTitle}`, x: 0.02, font: { size: 12 } },
-                      xaxis: { title: result.curveXTitle, gridcolor: '#1b3345', zeroline: false },
-                      yaxis: { title: result.curveYTitle, gridcolor: '#1b3345', zerolinecolor: '#526a7b' },
-                      height: 380,
-                      showlegend: false
-                    }}
-                    config={plotConfig}
-                    style={{ width: '100%' }}
-                  />
-                </Suspense>
-              </div>
-            </div>
-
-            <div className="post-footnote">
-              <span>FIELD: {meta.method}</span>
-              <span>数据导出见上方工具栏</span>
-            </div>
-          </details>
-        )}
-      </section>
-    </div>
-  )
+  const b=g.boundingBox;host.current.dataset.geometryBounds=[...b.min.toArray(),...b.max.toArray()].map(x=>x.toFixed(4)).join(',')
+ },[id,p,mode])
+ useEffect(()=>{
+  const w=world.current;if(!w)return
+  const poses={iso:[13,10,16],top:[0,23,.001],front:[0,0,22],side:[22,0,0]}
+  w.camera.position.set(...poses[cameraView]);w.controls.target.set(0,0,0);w.controls.update()
+ },[id,viewKey,cameraView])
+ return <div className="fusion-stage"><div ref={host} className="fusion-gl" aria-label="随参数实时变化的三维几何边界"/><div className="fusion-stage-label">几何示意 · 非物理场求解</div>{error&&<p className="fusion-error">{error}</p>}<div className="fusion-stage-hint">拖动旋转 · 滚轮缩放 · 右键平移</div></div>
+}
+export default function RealtimeLab(){
+ const [id,setId]=useState('tokamak'),[p,setP]=useState(defaults('tokamak')),[mode,setMode]=useState('solid'),[view,setView]=useState('iso'),[viewKey,setViewKey]=useState(0)
+ const m=models[id],d=useMemo(()=>dimensions(id,p),[id,p])
+ const select=k=>{setId(k);setP(defaults(k));setView('iso');setMode('solid');setViewKey(n=>n+1)}
+ const adjust=(f,v)=>{const n=Number(v);if(Number.isFinite(n))setP(q=>({...q,[f.key]:Math.min(f.max,Math.max(f.min,n))}))}
+ return <main className="fusion-console" style={{'--fc-accent':m.color}}>
+  <header className="fusion-head"><div><div className="fusion-kicker">PHY TWIN / GEOMETRY LAB</div><h1>仿真实验室</h1><p>三种磁约束位形 · 参数化边界展示与解析几何计算</p></div><span className="fusion-status"><i/> 实时几何联动</span></header>
+  <nav className="fusion-models" aria-label="选择模型">{Object.entries(models).map(([k,x],i)=><button key={k} aria-pressed={id===k} onClick={()=>select(k)}><span className="fusion-number">0{i+1}</span><div><strong>{x.name}</strong><small>{x.en}</small></div></button>)}</nav>
+  <section className="fusion-panel fusion-view">
+   <div className="fusion-toolbar"><div><strong>{m.name}</strong><small>{m.summary}</small></div><div className="fusion-tools">{[['solid','实体'],['xray','透视'],['wire','线框']].map(([k,v])=><button key={k} aria-pressed={mode===k} onClick={()=>setMode(k)}>{v}</button>)}<span className="fusion-separator"/>{[['iso','等轴'],['front','正视'],['side','侧视'],['top','俯视']].map(([k,v])=><button key={k} aria-pressed={view===k} onClick={()=>{setView(k);setViewKey(n=>n+1)}}>{v}</button>)}</div></div>
+   <Stage id={id} p={p} mode={mode} viewKey={viewKey} cameraView={view}/>
+   <div className="fusion-readout"><span><i/>边界曲面为当前参数重新生成</span><span>单位：m　|　比例真实，非工程装配</span></div>
+  </section>
+  <div className="fusion-bottom">
+   <section className="fusion-panel fusion-block"><div className="fusion-title"><h2>模型参数</h2><button className="fusion-reset" onClick={()=>setP(defaults(id))}>恢复默认</button></div>
+    {m.fields.map(f=><label className="fusion-field" key={id+f.key}><div><strong>{f.label}</strong><span><input aria-label={f.label+'数值'} type="number" min={f.min} max={f.max} step={f.step} value={p[f.key]} onChange={e=>adjust(f,e.target.value)}/> {f.unit}</span></div><input aria-label={f.label} type="range" min={f.min} max={f.max} step={f.step} value={p[f.key]} onChange={e=>adjust(f,e.target.value)}/><small>{f.desc}</small></label>)}
+   </section>
+   <section className="fusion-panel fusion-block"><div className="fusion-title"><h2>公式与假设</h2></div><div className="fusion-formula">{m.formula.map(f=><div key={f}>{f}</div>)}</div><p className="fusion-assumption">{m.assumptions}</p><small>φ：环向角；θ：截面角；ρ：柱坐标径向距离；V：解析几何体积。</small></section>
+   <section className="fusion-panel fusion-block"><div className="fusion-title"><h2>计算结果</h2><span className="fusion-tag">解析值</span></div><dl className="fusion-results">{[['几何体积 V',d.volume,'m³'],['最大径向宽度',d.radial,'m'],['最大轴向高度',d.axial,'m'],[id==='frc'?'长径比 L/(2a)':'大纵横比 R/a',d.ratio,'–']].map(([n,v,u])=><div key={n}><dt>{n}</dt><dd>{fmt(v)} <small>{u}</small></dd></div>)}</dl><p className="fusion-assumption">由上方公式实时重算，无拟合数据。实际磁场、等离子体输运、稳定性及聚变功率均未计算。</p></section>
+  </div>
+ </main>
 }
