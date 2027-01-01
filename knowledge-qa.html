@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111c"><title>知识问答 · PhyTwin</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07111c"><title>知识问答 · PhyTwin 物理孪生</title>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap");
 :root{color-scheme:dark;--bg:#08121e;--ink:#e8f1fc;--muted:#91a8bc;--line:#263d52;--blue:#75cfff;--mint:#7ee6b2;--panel:#0d1c2a}
@@ -16,9 +16,10 @@ main{width:min(1200px,calc(100% - 56px));margin:auto;padding:34px 0 65px}.sectio
 @media(max-width:720px){.topbar{height:auto;min-height:94px;flex-wrap:wrap;padding:9px 14px 0;gap:0 9px}.brand{flex:1}.brand-text small{display:inline;font-size:8px}.desktop-nav{width:100%;order:3;height:40px;overflow-x:auto;white-space:nowrap;gap:19px;scrollbar-width:none}.desktop-nav a{flex:none;font-size:12px}.desktop-nav::-webkit-scrollbar{display:none}.site-live-status{font-size:11px;padding:6px 8px;gap:6px}main{width:calc(100% - 28px);padding-top:23px}.sectionhead{display:block;margin-bottom:17px}.sectionhead h1{font-size:32px}.sectionhead p{font-size:13px}.grid{grid-template-columns:1fr;gap:13px}.filters{gap:6px}.filters button{font-size:12px;padding:7px 10px}.search-wrap{width:100%;justify-content:stretch}.search-wrap input{max-width:none;width:auto;flex:1}.copy{padding:17px 15px}.question{font-size:20px}.answer{font-size:15px;padding:11px 12px}.visual{aspect-ratio:2.12}.status-row{font-size:11px}.foot{line-height:1.6}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
+<link rel="stylesheet" href="/site-brand.css">
 </head>
 <body>
-<header class="topbar"><a class="brand" href="/"><div class="brand-text"><strong>PhyTwin</strong><small>物理数字孪生</small></div></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a href="/space-brief.html">星际简报</a><a href="/ai-brief.html">智能快讯</a><a href="/knowledge-qa.html" class="active" aria-current="page">知识问答</a><a href="/lab">仿真实验室</a><a href="/resources">资源导航</a></nav><div class="topbar-actions"><span class="site-live-status" title="知识问答每20分钟检查更新"><span class="site-live-dot" aria-hidden="true"></span><span>实时更新中</span></span></div></header>
+<header class="topbar site-header"><a class="brand" href="/"><div class="brand-text"><strong>PhyTwin</strong><small>物理孪生</small></div></a><nav class="desktop-nav" aria-label="主导航"><a href="/">首页</a><a href="/space-brief.html">星际简报</a><a href="/ai-brief.html">智能快讯</a><a href="/knowledge-qa.html" class="active" aria-current="page">知识问答</a><a href="/lab">仿真实验室</a><a href="/resources">资源导航</a></nav><div class="topbar-actions"><span class="site-live-status" title="知识问答每20分钟检查更新"><span class="site-live-dot" aria-hidden="true"></span><span>实时更新中</span></span></div></header>
 <main><div class="sectionhead"><div><div class="kicker">PHYTWIN / KNOWLEDGE CARDS</div><h1>知识问答</h1><p>一个问题，半分钟，认识更大的宇宙。</p></div></div>
 <div class="toolbar"><div id="filters" class="filters" aria-label="知识分类"></div><div class="search-wrap"><input id="search" type="search" placeholder="搜索一个好奇的问题…" aria-label="搜索知识问答"><button class="random" id="shuffle" type="button">随机浏览</button></div></div>
 <div class="status-row"><span id="count" aria-live="polite"></span><span id="updated"></span></div>

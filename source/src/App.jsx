@@ -13,20 +13,16 @@ const RealtimeLab = lazy(() => import('./pages/RealtimeLab.jsx'))
 
 function useDocumentTitle(title) {
   useEffect(() => {
-    document.title = `${title}｜PhyTwin 物理数字孪生`
+    document.title = title === '首页' ? 'PhyTwin 物理孪生' : `${title}｜PhyTwin 物理孪生`
   }, [title])
 }
 
 function Brand() {
   return (
     <Link className="brand" to="/">
-      <span className="brand-badge">
-        <span className="brand-dot" />
-        <span className="brand-pulse" />
-      </span>
       <div className="brand-text">
         <strong>PhyTwin</strong>
-        <small>物理数字孪生</small>
+        <small>物理孪生</small>
       </div>
     </Link>
   )
@@ -64,7 +60,7 @@ function Shell({ children }) {
 
   return (
     <div className={location.pathname === '/' ? 'home-route' : ''}>
-      <header className="topbar">
+      <header className="topbar site-header">
         <Brand />
         <nav className="desktop-nav">
           {navLinks.map(([path, label]) => path.endsWith(".html") ? (
@@ -124,7 +120,7 @@ function Home() {
             <a href="mailto:phytwin@outlook.com">phytwin@outlook.com</a>
           </div>
         </div>
-        <span className="copyright">© 2026 PhyTwin · www.phytwin.com · 物理数字孪生</span>
+        <span className="copyright">© 2026 PhyTwin · www.phytwin.com · 物理孪生</span>
       </footer>
     </>
   )
